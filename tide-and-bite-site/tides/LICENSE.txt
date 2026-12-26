@@ -1,0 +1,52 @@
+THE FOLLOWING LICENSE INFORMATION COVERS ONLY THE DOCUMENTATION AND ANY CODE
+NOT WITHIN THE "data" DIRECTORY. EACH DATA FILE HAS ITS OWN LICENSE INFORMATION.
+
+The MIT License (MIT)
+
+Copyright (c) 2019 Kevin Miller
+Copyright (c) 2025 Brandon Keepers
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+@neaps/tide-database
+Copyright (c) Sailing Naturali
+Licensed under the MIT License (see LICENSE).
+
+This repository uses GeoNames cities500 data under CC BY 4.0 to derive station
+location fields. This product includes data created by GeoNames
+(www.geonames.org), licensed under CC BY 4.0:
+https://creativecommons.org/licenses/by/4.0/
+
+metadata/coastline.geojson is a clipped extract of OpenStreetMap land polygons,
+licensed under ODbL 1.0. Credit: OpenStreetMap contributors.
+https://opendatacommons.org/licenses/odbl/1-0/
+
+Station context names the OpenStreetMap bay or strait a station sits in,
+derived from metadata/water-bodies.geojson, an extract of OpenStreetMap
+licensed under ODbL 1.0. Credit: OpenStreetMap contributors.
+https://opendatacommons.org/licenses/odbl/1-0/
+
+Station countries for registry records are derived from
+metadata/maritime-zones.geojson, an extract of the Marine Regions Maritime
+Boundaries Geodatabase (Exclusive Economic Zones) by the Flanders Marine
+Institute (marineregions.org), licensed under CC BY 4.0:
+https://creativecommons.org/licenses/by/4.0/
+
+Station data here is a shortened copy of @neaps/tide-database: small tidal parts and stations with non-commercial licences are left out, and numbers are rounded.
+Gauge data: Hart-Davis, M., Dettmering, D., Seitz, F. (2025), TICON-4, SEANOE, https://doi.org/10.17882/109129, CC BY 4.0; NOAA (public domain); Kartverket (CC BY 4.0); Canadian Hydrographic Service.
+predictor.js is @neaps/tide-predictor, MIT License, same copyright holder.

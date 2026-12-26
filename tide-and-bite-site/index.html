@@ -226,6 +226,23 @@ details.card p{margin:10px 0 0;max-width:70ch}
 .seg button{height:40px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:transparent;font-weight:700}
 .seg button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#06333a}
 .unit{height:46px;border-radius:8px;border:1px solid #3b7379;background:transparent;color:#fff;font-weight:700;padding:0 14px}
+.badge{display:inline-block;background:var(--sun);color:#06333a;font-weight:700;font-size:14px;padding:4px 12px;border-radius:999px}
+.badge.you{background:var(--blue);color:var(--card)}
+.dirbox{display:grid;gap:10px;justify-items:start}.dirbox .big{font-size:24px}
+.btn{min-height:44px;border-radius:8px;border:2px solid var(--ink);background:transparent;font-weight:700;padding:0 16px}
+.btn:hover{background:var(--bluebg)}#more{justify-self:center}
+.chk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:4px 16px;padding:12px 0;border-top:1px solid var(--line)}
+.chk:first-child{border-top:0}.chk>div:first-child>*{display:block}
+#tsrc .chk{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+.agree{display:inline-block;font-weight:700;font-size:14px}
+.agree::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--q3)}
+.agree.a2::before{background:var(--tide)}.agree.a1::before{background:var(--coral)}
+.fromrow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-weight:700}
+.odds{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:baseline}
+.odds b{font-size:32px;line-height:1;letter-spacing:-.03em;font-weight:800;color:var(--bite)}
+.odds .meter{grid-column:1/-1;width:100%;height:10px;border-radius:5px}
+.why{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:14px;color:var(--mute)}.why .season{margin:0}
+.fish summary{cursor:pointer;font-weight:700;min-height:32px;padding-top:4px}.fmore{display:grid;gap:12px;padding-top:10px}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -271,6 +288,11 @@ details.card p{margin:10px 0 0;max-width:70ch}
           <input id="hour" type="range" min="0" max="23" step="1" aria-label="Hour of the day">
           <div class="legend"><span style="--c:var(--q1)">Poor</span><span style="--c:var(--q2)">Fair</span><span style="--c:var(--q3)">Good</span><span style="--c:var(--q4)">Very good</span><span style="--c:var(--tide)">Tide</span></div>
         </div>
+        <div class="card">
+          <h2>How sure is this?</h2>
+          <p class="k" style="margin:6px 0 4px">We compare several forecasts and use the most believable numbers, for the hour you picked above.</p>
+          <div id="checks"></div>
+        </div>
         <div class="card windy">
           <div class="head"><h2>Windy map</h2><div class="seg"><button type="button" data-o="waves" aria-pressed="true">Waves</button><button type="button" data-o="wind" aria-pressed="false">Wind</button></div></div>
           <iframe id="windy" title="Windy forecast map for this place" loading="lazy" allowfullscreen></iframe>
@@ -280,7 +302,10 @@ details.card p{margin:10px 0 0;max-width:70ch}
           <div class="card">
             <h2>Beach direction</h2>
             <svg id="rose" viewBox="-110 -110 220 220" role="img"></svg>
-            <div class="face"><label for="facing">Beach faces</label><select id="facing"></select></div>
+            <div class="dirbox"><span class="badge" id="dbadge"></span><div class="big" id="dface"></div>
+              <button class="btn" id="dchange" type="button" aria-expanded="false" aria-controls="dpick">Wrong? Change it</button>
+              <div class="face" id="dpick" hidden><label for="facing">Beach faces</label><select id="facing"></select></div>
+              <button class="btn" id="dauto" type="button" hidden>Use the calculated direction</button></div>
             <p class="note" id="fnote2" style="margin-top:10px"></p>
           </div>
           <div class="card">
@@ -289,15 +314,16 @@ details.card p{margin:10px 0 0;max-width:70ch}
             <p class="note" style="margin-top:10px">Longer periods carry more power: under 8 seconds is usually short and weak, 12 seconds or more is strong groundswell.</p>
           </div>
         </div>
-        <p class="note">Surf height is our estimate of the breaking wave, worked out from the <a href="https://open-meteo.com/en/docs/marine-weather-api">Open-Meteo wave and wind forecast</a>. Reefs, sandbanks and headlands change it, so look at the water before you paddle out. Currents and hazards are not included. Coastline data: <a href="https://www.soest.hawaii.edu/pwessel/gshhg/">GSHHG</a>.</p>
+        <p class="note">Surf height is our estimate of the breaking wave, worked out from the <a href="https://open-meteo.com/en/docs/marine-weather-api">Open-Meteo wave and wind forecast</a>. Reefs, sandbanks and headlands change it, so look at the water before you paddle out. Currents and hazards are not included. Wave buoys: <a href="https://www.data.qld.gov.au/dataset/coastal-data-system-near-real-time-wave-data">Queensland Government</a> (CC BY 4.0). Satellite water temperature: <a href="https://coralreefwatch.noaa.gov/">NOAA Coral Reef Watch</a>. Coastline data: <a href="https://www.soest.hawaii.edu/pwessel/gshhg/">GSHHG</a>.</p>
       </div>
     </section>
 
     <section id="tides" role="tabpanel" aria-labelledby="t-tides" class="stack" style="margin-top:12px">
       <div class="row3" id="tstat"></div>
       <div class="card chart" id="cw"><h2 id="chh">Tide chart</h2><svg id="svg" role="img" aria-label="Tide height for the selected day"></svg><div id="read"></div></div>
-      <div class="card"><h2 style="margin-bottom:8px">Tide table for the week</h2><div id="table"></div></div>
-      <p class="note">Tide heights come from the <a href="https://open-meteo.com/en/docs/marine-weather-api">Open-Meteo marine model</a> (a grid of about 8 km), measured from mean sea level, so they can differ from your local harbour table by some minutes and centimetres. Not for navigation. The Baltic and Mediterranean have very small tides.</p>
+      <div class="card"><h2 style="margin-bottom:8px">Tide table for the week</h2><div id="table"></div><p class="note" id="tnote" style="margin-top:10px"></p></div>
+      <div class="card"><h2 style="margin-bottom:12px">Where these tide times come from</h2><div id="tused"></div><p id="tagree" style="margin:10px 0"></p><div class="k">Next high tide from each source</div><div id="tsrc"></div></div>
+      <p class="note">We compare official tables, real tide gauges and a computer model, then use the most trusted one. Weather can move the real tide by some minutes and centimetres. Not for navigation. Sources: <a href="https://www.data.qld.gov.au/">Queensland Government</a> (CC BY 4.0), <a href="https://github.com/openwatersio/tide-database">Neaps tide database</a> with <a href="https://doi.org/10.17882/109129">TICON-4</a> (Hart-Davis, Dettmering and Seitz 2025, CC BY 4.0, shortened for this app), NOAA, Kartverket and <a href="https://open-meteo.com/en/docs/marine-weather-api">Open-Meteo</a>. The model runs about 30 minutes early when compared with real gauges, so we correct it.</p>
     </section>
 
     <section id="bite" role="tabpanel" aria-labelledby="t-bite" class="stack" style="margin-top:12px" hidden>
@@ -322,9 +348,12 @@ details.card p{margin:10px 0 0;max-width:70ch}
       </div>
 
       <div class="secthead"><h2 id="fh">Fish near you</h2><span class="k" id="freg"></span></div>
-      <p class="warn" id="fnote" hidden></p>
+      <div class="fromrow"><span id="froml">Where are you fishing?</span><div class="seg" id="from" role="group" aria-labelledby="froml"><button type="button" data-f="shore">From shore</button><button type="button" data-f="boat">From a boat</button></div></div>
+      <p class="k" style="margin:0;max-width:80ch">The percentage is our estimate of catching at least one in about 3 hours, fishing at the best time with the right bait. It combines local fish records, the season, the tide, the light and the moon.</p>
+      <p class="warn" id="fnote" role="status" hidden></p>
       <div class="fishgrid" id="fish"></div>
-      <p class="note">Always check local size limits, bag limits and closed seasons before you keep a fish. Seasons shown are typical for the region and can vary. Most fish pictures are scientific illustrations from Wikimedia Commons; tap a picture's credit to see who made it and its licence. The cod is an AI illustration made with Canva.</p>
+      <button class="btn" id="more" type="button" hidden></button>
+      <p class="note">Always check local size limits, bag limits and closed seasons before you keep a fish. Seasons shown are typical for the region and can vary. Local records come from <a href="https://www.inaturalist.org/">iNaturalist</a> and the ocean database <a href="https://obis.org/">OBIS</a>. A missing record does not prove a fish is absent. Pictures are from Wikimedia Commons and iNaturalist; tap a picture's credit to see who made it and its licence. The cod is an AI illustration made with Canva.</p>
 
       <details class="card">
         <summary>How bite time works</summary>
@@ -531,8 +560,232 @@ const REGIONS = {
   ]}
 };
 
-/* Fish photos from Wikimedia Commons, saved small in the fish folder. a author, l licence, u source page, bg letterbox colour for drawings and tall photos. */
+/* Worldwide fish. One line each: name | latin | shape | chance from shore | chance from boat | season (S or N hemisphere months, A all year) | light | tide | where | bait | lures | tip.
+   The two chances are our estimate, in percent, of catching at least one in about 3 hours when the fish is common, in season and biting. */
+const MORE = `
+Sand whiting|Sillago ciliata|long|60|45|S9-4|any|rising|Sandy beaches, gutters and river mouths|Beach worms, Yabbies, Pipis|Small surface popper|Fish light line in calm, clean gutters close to the sand. Whiting often feed right at your feet.
+Swallowtail dart|Trachinotus coppingeri|deep|55|15|A|day|moving|Surf beaches with white water|Pipis, Yabbies, Beach worms|Small metal slug|Cast into the foamy edge of a gutter. Dart travel in schools, so cast back to the same place.
+Luderick|Girella tricuspidata|deep|45|30|S5-9|day|moving|Rock walls, headlands and bridge pylons|Green weed, Sea cabbage|None|Fish fresh green weed under a float next to rock walls, and throw in chopped weed to hold the school.
+Mulloway|Argyrosomus japonicus|torpedo|14|18|A|night|moving|River mouths, deep gutters and bridges|Live mullet, Squid, Fresh fish strip|Large soft plastic, Vibration lure|Go at night around the turn of the tide, above all when rain has pushed bait out of the rivers.
+Mangrove jack|Lutjanus argentimaculatus|deep|18|28|S10-4|night|falling|Mangroves, rock bars, bridges and pontoons|Live mullet, Live prawn, Fish strip|Hard-body minnow, Soft plastic|Cast tight to cover and use strong line. Jacks run straight back to the snags.
+Giant trevally|Caranx ignobilis|deep|15|25|A|dd|moving|Reef edges, headlands and river mouths|Live fish|Large popper, Stickbait, Metal jig|Look for bait being chased on current lines, and use heavy tackle.
+Bigeye trevally|Caranx sexfasciatus|deep|28|32|A|night|moving|Harbours, rock walls and reef edges|Prawns, Fish strip|Small metal slug, Soft plastic|Try after dark around lights and rock walls, where schools gather.
+Golden trevally|Gnathanodon speciosus|deep|18|28|A|day|rising|Sand flats, beaches and reefs|Prawns, Crab, Yabbies|Soft plastic, Small metal jig|Look for them digging in the sand on a rising tide.
+Bluefin trevally|Caranx melampygus|deep|24|30|A|dd|rising|Reef flats and lagoon edges|Live small fish, Prawns|Popper, Metal spoon|Cast along the reef edge as the tide pushes over it.
+Silver trevally|Pseudocaranx georgianus|deep|28|40|A|dd|moving|Headlands, harbours and inshore reefs|Pipis, Prawns, Fish strip|Soft plastic, Metal slug|Use burley to hold the school. They have soft mouths, so do not pull too hard.
+Spanish mackerel|Scomberomorus commerson|torpedo|5|32|S12-5|dd|moving|Offshore reefs, headlands and current lines|Whole pilchard, Live slimy mackerel, Garfish|Trolled minnow, Metal slug|Use a wire trace and start at first light near bait schools.
+Spotted mackerel|Scomberomorus munroi|torpedo|5|35|S12-4|dd|moving|Inshore reefs and bait schools|Pilchard|Fast metal slug|Cast small metal lures at surface schools and wind them back very fast.
+School mackerel|Scomberomorus queenslandicus|torpedo|7|34|A|dd|moving|Bays, beacons and inshore reefs|Pilchard, Whitebait|Metal spoon, Metal slug|Fish near beacons and channel edges with a light wire trace.
+Mahi mahi|Coryphaena hippurus|long|1|38|S11-5|day|any|Open ocean near buoys and floating weed|Live bait, Pilchard, Squid|Skirted lure, Soft plastic, Popper|Look for floating objects. Leave one hooked fish in the water to keep the school close.
+Cobia|Rachycentron canadum|long|3|18|A|day|moving|Reefs, wrecks, beacons and around rays|Live fish, Squid, Crab|Large soft plastic, Bucktail jig|Look for them following rays and turtles, or circling a buoy.
+Pearl perch|Glaucosoma scapulare|deep|1|28|A|dd|moving|Offshore reefs, mostly 50 to 120 m deep|Squid, Pilchard, Fish strip|Slow-pitch jig, Large soft plastic|Drop to the edge of the reef, and be there at first or last light.
+Tarwhine|Rhabdosargus sarba|deep|38|30|S4-9|any|moving|Surf gutters, headlands and river mouths|Pipis, Yabbies, Prawns|None|Fish the same gutters as bream, with a small strong hook.
+Moses perch|Lutjanus russellii|deep|16|32|A|night|moving|Reefs, rock walls and river structure|Prawns, Squid, Fish strip|Small soft plastic|Fish near rocks after dark. The dark spot on the side helps you recognise them.
+Longtail tuna|Thunnus tonggol|torpedo|4|22|S1-6|day|moving|Headlands, bays and bait schools|Live garfish, Pilchard|Metal slug, Stickbait|Cast past feeding schools and wind fast. Keep the boat well away from them.
+Mackerel tuna|Euthynnus affinis|torpedo|6|34|A|dd|moving|Headlands and inshore bait schools|Pilchard, Live small fish|Small fast metal slug|Look for birds diving over splashing fish, then cast to the edge of the school.
+Yellowfin tuna|Thunnus albacares|torpedo|1|16|A|dd|any|Open ocean and shelf edges|Live bait, Cubed pilchard|Skirted lure, Stickbait|Look for birds, dolphins and current lines offshore.
+Skipjack tuna|Katsuwonus pelamis|torpedo|2|28|A|day|any|Open ocean and current lines|Small fish strip|Small feather or skirt, Metal slug|Troll small lures quickly near feeding birds.
+Wahoo|Acanthocybium solandri|long|1|16|A|dd|any|Offshore reefs and current edges|Trolled garfish or bonito|High-speed skirted lure, Deep minnow|Use wire and troll fast along drop-offs.
+Venus tuskfish|Choerodon venustus|deep|1|36|A|day|moving|Offshore reef and rubble|Prawns, Squid, Crab|Slow jig|Fish a prawn or crab bait on the rubble beside the reef in daylight.
+Grass emperor|Lethrinus laticaudis|deep|14|40|A|night|moving|Inshore reefs and weed beds|Squid, Prawns, Pilchard|Soft plastic|Fish after dark close to the bottom, near broken reef.
+Spangled emperor|Lethrinus nebulosus|deep|14|34|A|night|moving|Reefs, lagoons and sand next to coral|Squid, Fish strip, Crab|Soft plastic, Metal jig|Fish the sand beside coral at dusk and into the night.
+Red emperor|Lutjanus sebae|deep|0|20|A|dd|moving|Deep offshore reef and rubble|Squid, Whole small fish|Slow-pitch jig|Fish large baits on the bottom, away from the main reef.
+Coral trout|Plectropomus leopardus|deep|4|32|A|day|moving|Coral reefs and drop-offs|Live fish, Pilchard|Hard-body minnow, Soft plastic|Fish close to the coral, and pull hard at once to keep them out of it.
+Barramundi|Lates calcarifer|deep|14|26|S9-4|dd|falling|Tropical creeks, river mouths and mangroves|Live mullet, Live prawn|Shallow minnow, Soft plastic|Fish creek mouths and drains as the water runs off the flats.
+Queenfish|Scomberoides commersonnianus|long|18|32|A|dd|moving|River mouths, headlands and flats|Live small fish|Popper, Metal slug|Work surface lures fast where the current pushes bait together.
+Blue threadfin|Eleutheronema tetradactylum|long|24|28|A|dd|rising|Muddy beaches and creek mouths|Prawns, Yabbies|Soft plastic, Vibration lure|Fish shallow, coloured water on the rising tide.
+Barred javelin|Pomadasys kaakan|deep|22|36|A|night|moving|Estuaries, channels and muddy bottom|Prawns, Yabbies, Squid|Soft plastic|Fish the deeper holes and channel edges, best at night.
+Trumpeter whiting|Sillago maculata|long|28|55|A|day|moving|Muddy bays and channels|Worms, Prawn pieces, Squid|None|Drift until you find a school, then stay with it. Use small hooks.
+Yellowfin whiting|Sillago schomburgkii|long|48|38|S10-4|day|rising|Shallow beaches and sand flats|Worms, Prawns|Small surface popper|Fish very shallow water on the rising tide, and move quietly.
+Bluespotted flathead|Platycephalus caeruleopunctatus|long|5|52|A|day|any|Sandy bottom off the coast|Fish strip, Squid|Soft plastic, Metal jig|Drift slowly over sand beside the reef, with your bait on the bottom.
+Southern sand flathead|Platycephalus bassensis|long|28|58|A|day|moving|Sandy bays and beaches|Fish strip, Squid, Pipis|Soft plastic|Drift over sand and keep your bait touching the bottom.
+Black bream|Acanthopagrus butcheri|deep|45|40|A|dd|moving|Southern estuaries, jetties and snags|Prawns, Crab, Worms|Small minnow, Soft plastic|Cast close to jetties and fallen trees with light line.
+Australian herring|Arripis georgianus|torpedo|58|50|A|day|rising|Jetties, rocks and beaches|Maggots, Prawn pieces, Squid|Small metal lure|Add burley to a blob float and wind it back slowly.
+West Australian dhufish|Glaucosoma hebraicum|deep|2|24|A|dd|moving|Reef and rubble offshore|Squid, Octopus, Whole small fish|Metal jig, Large soft plastic|Fish large baits near the bottom around isolated reef.
+Samson fish|Seriola hippos|torpedo|2|24|A|day|moving|Reefs, wrecks and deep water|Live fish, Squid|Metal jig|Drop a metal jig over wrecks and use strong tackle.
+Rock blackfish|Girella elevata|deep|24|4|S4-10|day|high|Rough, foamy ocean rocks|Sea cabbage, Prawns, Bread|None|Fish the white water near cover with strong line. Never turn your back on the sea.
+Blue cod|Parapercis colias|long|12|65|A|day|moving|Rocky reef and foul ground|Squid, Fish strip, Mussel|Soft plastic, Metal jig|Drop straight to the edge of the reef. They bite boldly in daylight.
+Red gurnard|Chelidonichthys kumu|long|22|48|A|day|moving|Sandy bays, harbours and surf beaches|Squid, Fish strip, Shellfish|Small metal jig with flies|Fish on clean sand and keep the bait touching the bottom.
+Tarakihi|Nemadactylus macropterus|deep|3|42|A|day|moving|Deeper sand and mud beside reef|Shellfish, Squid|None|Use small hooks and shellfish bait right on the bottom.
+John Dory|Zeus faber|deep|4|14|A|day|any|Harbours, wharves and reef edges|Live small fish|Soft plastic|Lower a small live fish beside a wharf or reef and wait.
+Japanese seabass|Lateolabrax japonicus|torpedo|24|32|N10-5|night|falling|River mouths, harbours and rocky shores|Ragworm, Live small fish|Minnow, Vibration lure|Cast across lit bridges and river mouths at night.
+Blackhead seabream|Acanthopagrus schlegelii|deep|28|28|N3-12|dd|moving|Harbour walls, rafts and estuaries|Crab, Mussel, Shrimp|Small crab-shaped soft plastic|Lower a small crab close along the harbour wall.
+Red seabream|Pagrus major|deep|3|34|A|dd|moving|Rocky and sandy bottom, 20 to 100 m deep|Shrimp, Squid|Sliding rubber jig, Metal jig|Wind slowly up from the bottom and keep the same speed when a fish bites.
+Japanese horse mackerel|Trachurus japonicus|torpedo|62|68|A|night|moving|Harbours and piers|Small shrimp|Sabiki rig, Tiny jig head|Fish under harbour lights and change depth until you get bites.
+Japanese blackfish|Girella punctata|deep|32|20|N10-5|day|moving|Rocky shores and breakwaters|Shrimp, Seaweed|None|Fish a small bait under a float beside a steady trail of groundbait.
+Japanese amberjack|Seriola quinqueradiata|torpedo|7|32|N9-2|dd|moving|Reefs, capes and current lines|Live horse mackerel|Metal jig, Popper|Jig quickly from the bottom where the current meets a cape or reef.
+Olive flounder|Paralichthys olivaceus|flat|12|26|N10-5|dd|moving|Sandy beaches and bays|Live horse mackerel, Sardine|Minnow, Soft plastic|Work lures close to the sand near river mouths at dawn.
+Chub mackerel|Scomber japonicus|torpedo|42|58|A|dd|moving|Harbours, piers and open water|Fish strip, Shrimp|Sabiki rig, Metal jig|Use groundbait to hold the school, and try different depths.
+Orange-spotted grouper|Epinephelus coioides|deep|10|28|A|dd|moving|Reefs, wrecks and estuary rock|Live fish, Crab, Squid|Large soft plastic, Metal jig|Fish near cover with strong line and lift the fish away fast.
+Great barracuda|Sphyraena barracuda|long|16|34|A|day|moving|Reef flats, channels and harbours|Live fish, Fish strip|Tube lure, Minnow|Use a wire leader and wind your lure back fast.
+Bonefish|Albula vulpes|torpedo|20|28|A|day|rising|Shallow sand and grass flats|Shrimp, Crab|Small jig, Shrimp fly|Move quietly on a rising tide and cast ahead of feeding fish.
+Atlantic horse mackerel|Trachurus trachurus|torpedo|38|52|N5-11|night|moving|Harbours, piers and rocks|Fish strip, Ragworm|Small jig head, Sabiki rig|Fish from dusk into the dark under pier lights.
+Whiting (Atlantic)|Merlangius merlangus|torpedo|50|62|N10-3|night|moving|Beaches, piers and sandy bottom|Lugworm, Squid, Fish strip|None|Cast from the beach after dark in winter, with small strips of bait.
+Dab|Limanda limanda|flat|32|50|N9-4|any|moving|Clean sand and piers|Lugworm, Ragworm, Fish strip|None|Use small hooks. Dab like bait that has been in the water a while.
+Coalfish|Pollachius virens|torpedo|32|50|A|dd|moving|Piers, rocks and wrecks|Ragworm, Fish strip|Small metal jig, Soft plastic|Fish midwater near rocks and piers at dusk.
+Starry smooth-hound|Mustelus asterias|long|16|36|N4-9|dd|rising|Sandy and mixed beaches|Peeler crab, Hermit crab|None|Fish crab on the rising tide, and hold on to your rod. They pull hard.
+Black seabream|Spondyliosoma cantharus|deep|18|45|N4-10|day|moving|Reefs, wrecks and rocky shores|Squid strip, Worm|None|Use small hooks and thin strips of squid near rough ground.
+Two-banded seabream|Diplodus vulgaris|deep|45|40|A|day|moving|Rocky shores and harbours|Shrimp, Mussel, Worm|None|Fish near rocks with a small hook and light line.
+Dentex|Dentex dentex|deep|3|16|N4-11|dd|moving|Rocky reefs and drop-offs|Live squid, Live small fish|Metal jig, Slow jig|Lower live bait along the edge of a deep reef.
+Comber|Serranus cabrilla|deep|32|56|A|day|any|Rocky and weedy bottom|Shrimp, Worm, Squid strip|Small soft plastic|Fish close to rocks in daylight. They bite all day.
+Salema|Sarpa salpa|deep|32|18|A|day|any|Shallow rocks and seagrass|Bread paste, Seaweed|None|Throw in a little bread first, then fish a small hook under a float.
+Atlantic bonito|Sarda sarda|torpedo|15|36|N5-12|dd|moving|Headlands, piers and bait schools|Live small fish, Sardine|Metal jig, Minnow|Cast metal lures at surface schools early in the morning.
+Little tunny|Euthynnus alletteratus|torpedo|9|32|N5-11|day|moving|Inlets, headlands and bait schools|Live small fish|Small metal jig, Fly|Match your lure to the tiny baitfish they are eating.
+Greater amberjack|Seriola dumerili|torpedo|2|28|A|day|moving|Wrecks, reefs and deep structure|Live fish, Squid|Metal jig|Drop beside a wreck and lift hard when the fish bites.
+Conger eel|Conger conger|long|20|34|A|night|moving|Harbour walls, wrecks and rocky holes|Mackerel strip, Squid|None|Fish a large bait on the bottom at night, with a strong leader.
+Meagre|Argyrosomus regius|torpedo|10|18|N4-11|night|moving|River mouths, beaches and estuaries|Live mullet, Squid, Worm|Minnow, Soft plastic|Fish river mouths from dusk into the night.
+Atlantic chub mackerel|Scomber colias|torpedo|45|58|N5-11|dd|moving|Harbours, rocks and open water|Sardine strip, Shrimp|Sabiki rig, Small metal jig|Throw in chopped sardine to hold the school near you.
+Atlantic croaker|Micropogonias undulatus|torpedo|55|60|N4-10|any|moving|Bays, piers and surf|Shrimp, Bloodworm, Squid|None|Fish the bottom with small pieces of shrimp near channels.
+Spot|Leiostomus xanthurus|deep|58|60|N5-11|any|moving|Bays, piers and surf|Bloodworm, Shrimp|None|Use tiny hooks and worm. They come in large schools in autumn.
+Weakfish|Cynoscion regalis|torpedo|14|24|N4-11|dd|moving|Bays, inlets and channels|Shrimp, Squid strip, Live small fish|Bucktail jig, Soft plastic|Set a light drag. Their mouths tear easily.
+Black drum|Pogonias cromis|deep|20|28|A|night|moving|Oyster beds, surf and bridges|Crab, Clams, Shrimp|None|Fish fresh crab on the bottom near oysters, and wait for a steady pull.
+Crevalle jack|Caranx hippos|deep|28|36|N4-11|dd|moving|Inlets, beaches and harbours|Live mullet, Cut fish|Popper, Metal spoon|Look for bait jumping and wind your lure back fast.
+Atlantic Spanish mackerel|Scomberomorus maculatus|torpedo|28|48|N4-10|dd|moving|Beaches, piers and inlets|Live small fish, Shrimp|Metal spoon, Gotcha plug|Wind small shiny lures very fast near bait schools.
+King mackerel|Scomberomorus cavalla|torpedo|6|34|N4-11|day|moving|Piers, reefs and wrecks|Live fish, Trolled ribbonfish|Trolled spoon, Minnow|Slowly troll live bait near reefs, with a wire trace.
+Gray snapper|Lutjanus griseus|deep|34|50|A|night|moving|Mangroves, docks, bridges and reefs|Shrimp, Small live fish|Small jig|Use a light leader near docks and mangroves after dark.
+Red snapper|Lutjanus campechanus|deep|0|50|A|day|moving|Offshore reefs and wrecks|Squid, Cut fish, Live fish|Metal jig|Fish just above the wreck, where the larger ones often feed.
+Yellowtail snapper|Ocyurus chrysurus|deep|10|52|A|dd|moving|Coral reefs|Small fish strip, Shrimp|Small jig|Send out a steady trail of chum and let your bait drift back in it.
+Permit|Trachinotus falcatus|deep|8|18|N3-10|day|rising|Flats, wrecks and surf|Live crab, Shrimp|Crab fly, Small jig|Cast a live crab ahead of the fish on a rising tide.
+Southern flounder|Paralichthys lethostigma|flat|22|32|N4-11|dd|falling|Creek mouths, docks and inlets|Live mud minnow, Shrimp|Soft plastic on a jig head|Drag your bait slowly past creek mouths on the falling tide.
+Southern kingfish|Menticirrhus americanus|torpedo|50|38|A|day|rising|Surf beaches and sandy channels|Shrimp, Sand fleas|None|Fish close to the sand in the first gutter, with small hooks.
+Kelp greenling|Hexagrammos decagrammus|long|32|46|A|day|moving|Kelp and rocky shores|Shrimp, Worm, Mussel|Small soft plastic|Fish close to kelp and rocks at slower stages of the tide.
+Cabezon|Scorpaenichthys marmoratus|deep|18|26|A|day|rising|Rocky shores and kelp|Crab, Mussel, Shrimp|Soft plastic|Fish crab near rocks as the tide comes in.
+Black rockfish|Sebastes melanops|deep|26|65|A|day|moving|Rocky reefs, jetties and kelp|Squid, Herring|Soft plastic, Metal jig|Find the depth of the school, then keep your lure there.
+Starry flounder|Platichthys stellatus|flat|24|28|A|day|rising|Estuaries and sandy bays|Ghost shrimp, Worm|Small soft plastic|Fish the bottom of estuaries on a rising tide.
+White seabass|Atractoscion nobilis|torpedo|3|14|N3-9|dd|moving|Kelp beds and sandy edges|Live squid, Sardine|White jig, Swimbait|Fish live squid near kelp before sunrise.
+Barred sand bass|Paralabrax nebulifer|deep|14|46|N5-10|day|moving|Sand flats and reef edges|Anchovy, Squid|Soft plastic|Fish the bottom where sand meets rock.
+California corbina|Menticirrhus undulatus|torpedo|24|6|N5-10|day|rising|Sandy surf beaches|Sand crabs, Bloodworms, Mussel|Small grub|Look for them in very shallow water, and use soft-shelled sand crabs.
+Coho salmon|Oncorhynchus kisutch|torpedo|14|38|N7-10|dd|moving|River mouths, points and tide lines|Herring, Salmon eggs|Spinner, Spoon, Hoochie|Fish near the surface along tide lines at first light.
+Pink salmon|Oncorhynchus gorbuscha|torpedo|28|45|N7-9|dd|rising|Beaches and points near rivers|None|Small pink jig, Pink spoon|Cast small pink lures from beaches as the school passes.
+Pacific halibut|Hippoglossus stenolepis|flat|1|30|N4-10|day|any|Sand and gravel in deep, cold water|Herring, Salmon pieces, Squid|Large jig|Fish on the bottom near slack tide, when your bait stays in place.
+Roosterfish|Nematistius pectoralis|deep|10|28|A|dd|moving|Sandy beaches and rocky points|Live mullet, Live small fish|Popper, Stickbait|Work surface lures fast beside the beach.
+Pacific sierra|Scomberomorus sierra|torpedo|22|44|A|dd|moving|Beaches and bays|Live sardine|Metal spoon, Metal slug|Wind small shiny lures fast in the morning.
+Whitemouth croaker|Micropogonias furnieri|torpedo|50|55|A|any|moving|Bays, estuaries and surf|Shrimp, Squid, Worm|None|Fish shrimp on a muddy or sandy bottom.
+Fat snook|Centropomus parallelus|torpedo|20|28|A|dd|moving|Mangroves, estuaries and rocks|Live shrimp|Small minnow, Soft plastic|Cast close to mangroves and rocks when the water is moving.
+Chilean croaker|Cilus gilberti|torpedo|24|22|S10-4|dd|moving|Surf beaches|Clams, Sand crabs|Soft plastic, Metal spoon|Look for deep gutters along open beaches.
+Bronze bream|Pachymetopon grande|deep|22|6|A|day|moving|Rocky surf shores|Prawn, Red bait|None|Fish foamy water beside rocks with small, strong hooks.
+Spotted grunter|Pomadasys commersonnii|deep|26|34|S9-4|dd|rising|Estuaries and sandy beaches|Live prawn, Mud prawn|Small surface lure|Fish shallow sandbanks on the rising tide and be patient with bites.
+Snoek|Thyrsites atun|long|6|42|S4-9|dd|any|Cold, open water near the coast|Sardine|Metal spoon, Feather lure|Handle with care. The teeth are very sharp.
+Hottentot seabream|Pachymetopon blochii|deep|32|55|A|day|any|Kelp beds and cold rocky shores|Red bait, Prawn, Squid|None|Fish near kelp with small, strong hooks.
+`;
+const NONE = s => s === 'None' ? [] : s.split(', ');
+const monthsOf = s => { if (s === 'A') return ALL; const [a, b] = s.slice(1).split('-').map(Number); return R(a, b); };
+const EXTRA = MORE.trim().split('\n').map(x => x.split('|')).map(([n, sci, sh, a, b, m, li, ti, wh, bait, lure, tip]) =>
+  ({n, sci, sh, c: '#4f7480', b: '#e9eff0', ch: [+a, +b], m: monthsOf(m), hs: m[0] === 'S', li, ti, wh, bait: NONE(bait), lure: NONE(lure), tips: [tip]}));
+// the same two chances for the fish in the regional lists above
+const CHANCE = {'Dicentrarchus labrax':[22,26],'Scomber scombrus':[45,62],'Gadus morhua':[18,45],'Belone belone':[35,30],'Pomatomus saltatrix':[44,36],'Lichia amia':[12,14],'Seriola lalandi':[6,26],'Pollachius pollachius':[30,50],'Pleuronectes platessa':[28,42],'Labrus bergylta':[40,40],'Raja clavata':[22,36],'Salmo trutta':[18,14],'Platichthys flesus':[40,36],'Esox lucius':[20,26],'Perca fluviatilis':[35,42],'Clupea harengus':[45,55],'Sparus aurata':[28,28],'Chelon labrosus':[18,10],'Diplodus sargus':[45,38],'Morone saxatilis':[24,36],'Paralichthys dentatus':[26,45],'Centropristis striata':[14,58],'Tautoga onitis':[20,42],'Stenotomus chrysops':[40,62],'Sciaenops ocellatus':[26,38],'Cynoscion nebulosus':[30,46],'Centropomus undecimalis':[18,28],'Archosargus probatocephalus':[28,38],'Megalops atlanticus':[6,16],'Trachinotus carolinus':[26,20],'Paralabrax clathratus':[18,52],'Paralichthys californicus':[14,26],'Amphistichus argenteus':[48,8],'Ophiodon elongatus':[10,42],'Oncorhynchus tshawytscha':[8,26],'Chrysophrys auratus':[14,42],'Platycephalus fuscus':[36,48],'Acanthopagrus australis':[58,52],'Arripis trutta':[34,40],'Sillaginodes punctatus':[22,52],'Argyrosomus japonicus':[14,18],'Dichistius capensis':[16,3],'Lithognathus lithognathus':[14,8],'Diplodus capensis':[48,22]};
+// iNaturalist species numbers
+const TAXA = {"Acanthocybium solandri":47257,"Acanthopagrus australis":132533,"Acanthopagrus butcheri":311415,"Acanthopagrus schlegelii":354333,"Albula vulpes":63718,"Amphistichus argenteus":117551,"Archosargus probatocephalus":49750,"Argyrosomus japonicus":203918,"Argyrosomus regius":118679,"Arripis georgianus":1316660,"Arripis trutta":85295,"Atractoscion nobilis":94840,"Belone belone":118597,"Caranx hippos":47230,"Caranx ignobilis":153280,"Caranx melampygus":123690,"Caranx sexfasciatus":47228,"Centropomus parallelus":179643,"Centropomus undecimalis":49437,"Centropristis striata":83439,"Chelidonichthys kumu":97336,"Chelon labrosus":97345,"Choerodon venustus":97669,"Chrysophrys auratus":530886,"Cilus gilberti":97817,"Clupea harengus":97990,"Conger conger":118589,"Coryphaena hippurus":98531,"Cynoscion nebulosus":179620,"Cynoscion regalis":154500,"Dentex dentex":118654,"Dicentrarchus labrax":99269,"Dichistius capensis":613786,"Diplodus capensis":118668,"Diplodus sargus":118669,"Diplodus vulgaris":118667,"Eleutheronema tetradactylum":333753,"Epinephelus coioides":100089,"Esox lucius":55387,"Euthynnus affinis":120615,"Euthynnus alletteratus":120614,"Gadus morhua":63740,"Girella elevata":493100,"Girella punctata":361255,"Girella tricuspidata":322005,"Glaucosoma hebraicum":513493,"Glaucosoma scapulare":518695,"Gnathanodon speciosus":194896,"Hexagrammos decagrammus":68596,"Hippoglossus stenolepis":53701,"Katsuwonus pelamis":56943,"Labrus bergylta":103911,"Lateolabrax japonicus":194678,"Lates calcarifer":47353,"Leiostomus xanthurus":179563,"Lethrinus laticaudis":132387,"Lethrinus nebulosus":132389,"Lichia amia":118709,"Limanda limanda":61387,"Lithognathus lithognathus":104749,"Lutjanus argentimaculatus":125802,"Lutjanus campechanus":124316,"Lutjanus griseus":49509,"Lutjanus russellii":84539,"Lutjanus sebae":132380,"Megalops atlanticus":51402,"Menticirrhus americanus":179545,"Menticirrhus undulatus":105579,"Merlangius merlangus":430553,"Micropogonias furnieri":317477,"Micropogonias undulatus":146600,"Morone saxatilis":51392,"Mustelus asterias":106253,"Nemadactylus macropterus":85296,"Nematistius pectoralis":194888,"Ocyurus chrysurus":47292,"Oncorhynchus gorbuscha":107570,"Oncorhynchus kisutch":53692,"Oncorhynchus tshawytscha":54191,"Ophiodon elongatus":52539,"Pachymetopon blochii":446325,"Pachymetopon grande":446326,"Pagrus major":132534,"Paralabrax clathratus":108547,"Paralabrax nebulifer":108552,"Paralichthys californicus":108561,"Paralichthys dentatus":53744,"Paralichthys lethostigma":108562,"Paralichthys olivaceus":361763,"Parapercis colias":85288,"Perca fluviatilis":109062,"Platichthys flesus":109631,"Platichthys stellatus":83170,"Platycephalus bassensis":516146,"Platycephalus caeruleopunctatus":353495,"Platycephalus fuscus":68629,"Plectropomus leopardus":109743,"Pleuronectes platessa":47523,"Pogonias cromis":57814,"Pollachius pollachius":332553,"Pollachius virens":228496,"Pomadasys commersonnii":615160,"Pomadasys kaakan":368081,"Pomatomus saltatrix":50984,"Pseudocaranx georgianus":512028,"Rachycentron canadum":131491,"Raja clavata":48397,"Rhabdosargus sarba":245763,"Salmo trutta":47518,"Sarda sarda":56940,"Sarpa salpa":118663,"Sciaenops ocellatus":128750,"Scomber colias":69841,"Scomber japonicus":69840,"Scomber scombrus":118678,"Scomberoides commersonnianus":127132,"Scomberomorus cavalla":154499,"Scomberomorus commerson":132369,"Scomberomorus maculatus":179471,"Scomberomorus munroi":188366,"Scomberomorus queenslandicus":112337,"Scomberomorus sierra":188370,"Scorpaenichthys marmoratus":47638,"Sebastes melanops":47760,"Seriola dumerili":51549,"Seriola hippos":488322,"Seriola lalandi":51550,"Seriola quinqueradiata":194667,"Serranus cabrilla":118675,"Sillaginodes punctatus":321999,"Sillago ciliata":353508,"Sillago maculata":520510,"Sillago schomburgkii":530855,"Sparus aurata":1494783,"Sphyraena barracuda":47251,"Spondyliosoma cantharus":118655,"Stenotomus chrysops":56043,"Tautoga onitis":52547,"Thunnus albacares":69675,"Thunnus tonggol":188561,"Thyrsites atun":47258,"Trachinotus carolinus":179446,"Trachinotus coppingeri":520894,"Trachinotus falcatus":179445,"Trachurus japonicus":194666,"Trachurus trachurus":118695,"Zeus faber":118622,"Diplodus cadenati":624069};
+// other latin names the two record databases use for the same fish
+const ALIAS = {'Diplodus cadenati':'Diplodus sargus', 'Pagrus auratus':'Chrysophrys auratus', 'Arripis georgiana':'Arripis georgianus'};
+// freshwater fish that only count where the sea is brackish or they run to sea
+const ONLY = {'Perca fluviatilis':['baltic'], 'Esox lucius':['baltic'], 'Salmo trutta':['baltic','neatl']};
+// Noosa to Ballina: seasons from Gold Coast, Tweed, Noosa and Ballina fishing guides
+const SEQ = {'Chrysophrys auratus': {m:R(4,11), ch:[6,42], wh:'Offshore reefs, closer in during winter'}, 'Pomatomus saltatrix': {m:R(5,10)}, 'Seriola lalandi': {m:R(4,11), ch:[4,26]}, 'Glaucosoma scapulare': {m:R(2,11)}, 'Platycephalus fuscus': {m:ALL}, 'Caranx melampygus': {ch:[7,12]}, 'Caranx sexfasciatus': {ch:[16,24]}};
+// Fish that surveys and guides name as regular catches between Noosa and Ballina, so a thin sighting record does not hide them.
+const SEQ_COMMON = {'Sillago ciliata':.97, 'Acanthopagrus australis':.97, 'Platycephalus fuscus':.95, 'Trachinotus coppingeri':.9, 'Pomatomus saltatrix':.92, 'Sillago maculata':.65, 'Scomberomorus queenslandicus':.75, 'Scomberomorus munroi':.8, 'Scomberomorus commerson':.75, 'Chrysophrys auratus':.92, 'Argyrosomus japonicus':.9, 'Girella tricuspidata':.92, 'Lutjanus argentimaculatus':.85, 'Coryphaena hippurus':.8, 'Glaucosoma scapulare':.85};
+// New Zealand: snapper, kahawai and blue cod made up three quarters of the fish kept in the 2022-23 national survey.
+const NZ = {'Chrysophrys auratus': {ch:[26,60]}, 'Arripis trutta': {n:'Kahawai', m:ALL, ch:[38,45], wh:'River mouths, beaches, harbours and rocks'}};
+const inSEQ = l => l.lat > -29.1 && l.lat < -25.9 && l.lon > 152.7 && l.lon < 154.2;
+
+/* Fish photos from Wikimedia Commons and iNaturalist (x), saved small in the fish folder. a author, l licence, u source page, bg letterbox colour for drawings and tall photos. */
 const PHOTOS = {
+  "Scomberomorus cavalla": {"f":"fish/scomberomorus-cavalla.jpg","a":"James-LaFontaine","l":"CC BY","u":"https://www.inaturalist.org/photos/586137079","x":1,"bg":"n"},
+  "Sarda sarda": {"f":"fish/sarda-sarda.jpg","a":"Tony Gilbert","l":"CC BY-SA","u":"https://www.inaturalist.org/photos/579904087","x":1},
+  "Scomber japonicus": {"f":"fish/scomber-japonicus.jpg","a":"no rights reserved","l":"CC0","u":"https://www.inaturalist.org/photos/382789264","x":1},
+  "Spondyliosoma cantharus": {"f":"fish/spondyliosoma-cantharus.jpg","a":"Tony Gilbert","l":"CC BY-SA","u":"https://www.inaturalist.org/photos/761121311","x":1},
+  "Caranx hippos": {"f":"fish/caranx-hippos.jpg","a":"Farren Dell Rossman","l":"CC BY","u":"https://www.inaturalist.org/photos/34533193","x":1,"bg":"n"},
+  "Katsuwonus pelamis": {"f":"fish/katsuwonus-pelamis.jpg","a":"portulaca","l":"CC BY","u":"https://www.inaturalist.org/photos/510595124","x":1},
+  "Sillago ciliata": {"f":"fish/sillago-ciliata.jpg","a":"Graham Cleaver","l":"CC BY","u":"https://www.inaturalist.org/photos/597113621","x":1,"bg":"n"},
+  "Oncorhynchus gorbuscha": {"f":"fish/oncorhynchus-gorbuscha.jpg","a":"Matt Muir","l":"CC BY","u":"https://www.inaturalist.org/photos/153834401","x":1},
+  "Arripis georgianus": {"f":"fish/arripis-georgianus.jpg","a":"leonie_rennie","l":"CC BY","u":"https://www.inaturalist.org/photos/26730355","x":1},
+  "Euthynnus alletteratus": {"f":"fish/euthynnus-alletteratus.jpg","a":"no rights reserved","l":"CC0","u":"https://www.inaturalist.org/photos/168844854","x":1},
+  "Leiostomus xanthurus": {"f":"fish/leiostomus-xanthurus.jpg","a":"Amber M. King","l":"CC BY","u":"https://www.inaturalist.org/photos/438596191","x":1},
+  "Girella tricuspidata": {"f":"fish/girella-tricuspidata.jpg","a":"Wonka","l":"CC BY","u":"https://www.inaturalist.org/photos/601721234","x":1,"bg":"n"},
+  "Caranx ignobilis": {"f":"fish/caranx-ignobilis.jpg","a":"desertnaturalist","l":"CC BY","u":"https://www.inaturalist.org/photos/40667866","x":1},
+  "Rhabdosargus sarba": {"f":"fish/rhabdosargus-sarba.jpg","a":"Wynand Uys","l":"CC BY","u":"https://www.inaturalist.org/photos/283057108","x":1},
+  "Coryphaena hippurus": {"f":"fish/coryphaena-hippurus.jpg","a":"no rights reserved","l":"CC0","u":"https://www.inaturalist.org/photos/750554526","x":1,"bg":"n"},
+  "Glaucosoma scapulare": {"f":"fish/glaucosoma-scapulare.jpg","a":"no rights reserved","l":"CC0","u":"https://www.inaturalist.org/photos/600213199","x":1,"bg":"n"},
+  "Trachinotus coppingeri": {"f":"fish/trachinotus-coppingeri.jpg","a":"Gary Dickson","l":"CC BY","u":"https://www.inaturalist.org/photos/471105332","x":1},
+  "Pseudocaranx georgianus": {"f":"fish/pseudocaranx-georgianus.jpg","a":"catchwords","l":"CC BY","u":"https://www.inaturalist.org/photos/492236474","x":1,"bg":"n"},
+  "Scomberomorus commerson": {"f":"fish/scomberomorus-commerson.jpg","a":"Rob Foster","l":"CC BY","u":"https://www.inaturalist.org/photos/449637330","x":1},
+  "Thunnus tonggol": {"f":"fish/thunnus-tonggol.jpg","a":"John Barkla","l":"CC BY","u":"https://www.inaturalist.org/photos/723991632","x":1,"bg":"n"},
+  "Lethrinus nebulosus": {"f":"fish/lethrinus-nebulosus.jpg","a":"Andrew Parker","l":"CC BY","u":"https://www.inaturalist.org/photos/184856701","x":1},
+  "Acanthocybium solandri": {"f":"fish/acanthocybium-solandri.jpg","a":"Michael Bommerer","l":"CC BY","u":"https://www.inaturalist.org/photos/447962171","x":1},
+  "Euthynnus affinis": {"f":"fish/euthynnus-affinis.jpg","a":"vrxz","l":"CC BY-SA","u":"https://www.inaturalist.org/photos/360462561","x":1},
+  "Lethrinus laticaudis": {"f":"fish/lethrinus-laticaudis.jpg","a":"Luke Lythgoe","l":"CC BY","u":"https://www.inaturalist.org/photos/449604911","x":1,"bg":"n"},
+  "Eleutheronema tetradactylum": {"f":"fish/eleutheronema-tetradactylum.jpg","a":"Ong Jyh Seng","l":"CC BY-SA","u":"https://www.inaturalist.org/photos/365045862","x":1,"bg":"n"},
+  "Plectropomus leopardus": {"f":"fish/plectropomus-leopardus.jpg","a":"portioid","l":"CC BY","u":"https://www.inaturalist.org/photos/330274846","x":1},
+  "Pomadasys kaakan": {"f":"fish/pomadasys-kaakan.jpg","a":"James H","l":"CC BY","u":"https://www.inaturalist.org/photos/442166794","x":1},
+  "Platycephalus caeruleopunctatus": {"f":"fish/platycephalus-caeruleopunctatus.jpg","a":"Bryce Watts-Parker","l":"CC BY","u":"https://www.inaturalist.org/photos/503100321","x":1},
+  "Parapercis colias": {"f":"fish/parapercis-colias.jpg","a":"Doug Miller","l":"CC BY","u":"https://www.inaturalist.org/photos/190581357","x":1},
+  "Sillago maculata": {"f":"fish/sillago-maculata.jpg","a":"Oscar Dove","l":"CC BY","u":"https://www.inaturalist.org/photos/228838285","x":1},
+  "Chelidonichthys kumu": {"f":"fish/chelidonichthys-kumu.jpg","a":"Bryce Watts-Parker","l":"CC BY","u":"https://www.inaturalist.org/photos/502986774","x":1,"bg":"n"},
+  "Acanthopagrus schlegelii": {"f":"fish/acanthopagrus-schlegelii.jpg","a":"りなべる","l":"CC BY","u":"https://www.inaturalist.org/photos/112121935","x":1,"bg":"n"},
+  "Sillago schomburgkii": {"f":"fish/sillago-schomburgkii.jpg","a":"Peter Crowcroft","l":"CC BY","u":"https://www.inaturalist.org/photos/215168649","x":1},
+  "Serranus cabrilla": {"f":"fish/serranus-cabrilla.jpg","a":"Donald Davesne","l":"CC BY","u":"https://www.inaturalist.org/photos/489589178","x":1},
+  "Conger conger": {"f":"fish/conger-conger.jpg","a":"Libby Keatley","l":"CC BY","u":"https://www.inaturalist.org/photos/557972853","x":1},
+  "Merlangius merlangus": {"f":"fish/merlangius-merlangus.jpg","a":"no rights reserved","l":"CC0","u":"https://www.inaturalist.org/photos/445407030","x":1},
+  "Ocyurus chrysurus": {"f":"fish/ocyurus-chrysurus.jpg","a":"no rights reserved","l":"CC0","u":"https://www.inaturalist.org/photos/109596062","x":1},
+  "Menticirrhus americanus": {"f":"fish/menticirrhus-americanus.jpg","a":"no rights reserved","l":"CC0","u":"https://www.inaturalist.org/photos/284470515","x":1,"bg":"n"},
+  "Hippoglossus stenolepis": {"f":"fish/hippoglossus-stenolepis.jpg","a":"no rights reserved","l":"CC0","u":"https://www.inaturalist.org/photos/501607604","x":1,"bg":"n"},
+  "Lutjanus argentimaculatus": {"f":"fish/lutjanus-argentimaculatus.jpg","a":"Ewout Knoester","l":"CC BY-SA","u":"https://www.inaturalist.org/photos/19317093","x":1},
+  "Caranx sexfasciatus": {"f":"fish/caranx-sexfasciatus.jpg","a":"\nFrancois Libert","l":"CC BY-SA","u":"https://www.inaturalist.org/photos/471031925","x":1},
+  "Gnathanodon speciosus": {"f":"fish/gnathanodon-speciosus.jpg","a":"Rickard Zerpe","l":"CC BY","u":"https://www.inaturalist.org/photos/85940316","x":1},
+  "Caranx melampygus": {"f":"fish/caranx-melampygus.jpg","a":"Rickard Zerpe","l":"CC BY","u":"https://www.inaturalist.org/photos/608164205","x":1},
+  "Scomberomorus munroi": {"f":"fish/scomberomorus-munroi.jpg","a":"Matt Muir","l":"CC BY","u":"https://www.inaturalist.org/photos/7583433","x":1},
+  "Rachycentron canadum": {"f":"fish/rachycentron-canadum.jpg","a":"Ewout Knoester","l":"CC BY-SA","u":"https://www.inaturalist.org/photos/19249056","x":1},
+  "Lutjanus russellii": {"f":"fish/lutjanus-russellii.jpg","a":"portioid","l":"CC BY","u":"https://www.inaturalist.org/photos/326633462","x":1},
+  "Thunnus albacares": {"f":"fish/thunnus-albacares.jpg","a":"Almcglashan","l":"CC BY-SA","u":"https://www.inaturalist.org/photos/207078977","x":1},
+  "Lutjanus sebae": {"f":"fish/lutjanus-sebae.jpg","a":"Brian Gratwicke","l":"CC BY","u":"https://www.inaturalist.org/photos/77724926","x":1},
+  "Lates calcarifer": {"f":"fish/lates-calcarifer.jpg","a":"Mitch Ames","l":"CC BY-SA","u":"https://www.inaturalist.org/photos/305479734","x":1},
+  "Scomberoides commersonnianus": {"f":"fish/scomberoides-commersonnianus.jpg","a":"portioid，保留部分权利（CC BY）, 由 portioid 上传","l":"CC BY","u":"https://www.inaturalist.org/photos/322401668","x":1},
+  "Platycephalus bassensis": {"f":"fish/platycephalus-bassensis.jpg","a":"Christopher Mark","l":"CC BY","u":"https://www.inaturalist.org/photos/32569998","x":1},
+  "Acanthopagrus butcheri": {"f":"fish/acanthopagrus-butcheri.jpg","a":"Axel Strauß","l":"CC BY-SA","u":"https://www.inaturalist.org/photos/386072","x":1},
+  "Seriola hippos": {"f":"fish/seriola-hippos.jpg","a":"Christopher Mark","l":"CC BY","u":"https://www.inaturalist.org/photos/27891078","x":1},
+  "Nemadactylus macropterus": {"f":"fish/nemadactylus-macropterus.jpg","a":"Luca Davenport-Thomas，保留部分权利（CC BY）, 由 Luca Davenport-Thomas 上传","l":"CC BY","u":"https://www.inaturalist.org/photos/355792229","x":1},
+  "Zeus faber": {"f":"fish/zeus-faber.jpg","a":"Museos Científicos Coruñeses","l":"CC BY-SA","u":"https://www.inaturalist.org/photos/165780843","x":1},
+  "Lateolabrax japonicus": {"f":"fish/lateolabrax-japonicus.jpg","a":"Σ64","l":"CC BY","u":"https://www.inaturalist.org/photos/67119374","x":1},
+  "Pagrus major": {"f":"fish/pagrus-major.jpg","a":"Izuzuki","l":"CC BY-SA","u":"https://www.inaturalist.org/photos/95745257","x":1},
+  "Trachurus japonicus": {"f":"fish/trachurus-japonicus.jpg","a":"Izuzuki","l":"CC BY-SA","u":"https://www.inaturalist.org/photos/95745018","x":1},
+  "Girella punctata": {"f":"fish/girella-punctata.jpg","a":"harum.koh","l":"CC BY-SA","u":"https://www.inaturalist.org/photos/1159761","x":1},
+  "Seriola quinqueradiata": {"f":"fish/seriola-quinqueradiata.jpg","a":"Izuzuki","l":"CC BY-SA","u":"https://www.inaturalist.org/photos/176013779","x":1},
+  "Epinephelus coioides": {"f":"fish/epinephelus-coioides.jpg","a":"Ewout Knoester","l":"CC BY-SA","u":"https://www.inaturalist.org/photos/34186056","x":1},
+  "Sphyraena barracuda": {"f":"fish/sphyraena-barracuda.jpg","a":"Quinn","l":"CC BY","u":"https://www.inaturalist.org/photos/460773257","x":1},
+  "Albula vulpes": {"f":"fish/albula-vulpes.jpg","a":"Brian Gratwicke","l":"CC BY","u":"https://www.inaturalist.org/photos/152506","x":1},
+  "Trachurus trachurus": {"f":"fish/trachurus-trachurus.jpg","a":"Donald Davesne","l":"CC BY","u":"https://www.inaturalist.org/photos/79973035","x":1},
+  "Limanda limanda": {"f":"fish/limanda-limanda.jpg","a":"Bernard Picton","l":"CC BY","u":"https://www.inaturalist.org/photos/6977930","x":1},
+  "Pollachius virens": {"f":"fish/pollachius-virens.jpg","a":"Tino Strauss","l":"CC BY-SA","u":"https://www.inaturalist.org/photos/347681001","x":1},
+  "Mustelus asterias": {"f":"fish/mustelus-asterias.jpg","a":"Michael Bakker Paiva","l":"CC BY","u":"https://www.inaturalist.org/photos/9364596","x":1},
+  "Diplodus vulgaris": {"f":"fish/diplodus-vulgaris.jpg","a":"Philippe Guillaume","l":"CC BY","u":"https://www.inaturalist.org/photos/429699","x":1},
+  "Dentex dentex": {"f":"fish/dentex-dentex.jpg","a":"Hectonichus","l":"CC BY-SA","u":"https://www.inaturalist.org/photos/2849891","x":1},
+  "Sarpa salpa": {"f":"fish/sarpa-salpa.jpg","a":"Guido and Carrara family","l":"CC BY","u":"https://www.inaturalist.org/photos/424954652","x":1},
+  "Seriola dumerili": {"f":"fish/seriola-dumerili.jpg","a":"Falk Viczian Solarboot-Projekte gGmbH","l":"CC BY","u":"https://www.inaturalist.org/photos/454965898","x":1},
+  "Argyrosomus regius": {"f":"fish/argyrosomus-regius.jpg","a":"Fernando Losada Rodríguez","l":"CC BY-SA","u":"https://www.inaturalist.org/photos/221453910","x":1},
+  "Scomber colias": {"f":"fish/scomber-colias.jpg","a":"Ben Jobson","l":"CC BY","u":"https://www.inaturalist.org/photos/449387139","x":1},
+  "Micropogonias undulatus": {"f":"fish/micropogonias-undulatus.jpg","a":"NOAA Photo Library","l":"CC BY","u":"https://www.inaturalist.org/photos/38473136","x":1},
+  "Cynoscion regalis": {"f":"fish/cynoscion-regalis.jpg","a":"Ryan Watson","l":"CC BY","u":"https://www.inaturalist.org/photos/12948732","x":1},
+  "Scomberomorus maculatus": {"f":"fish/scomberomorus-maculatus.jpg","a":"Quinn","l":"CC BY","u":"https://www.inaturalist.org/photos/458904835","x":1},
+  "Lutjanus griseus": {"f":"fish/lutjanus-griseus.jpg","a":"LASZLO ILYES","l":"CC BY","u":"https://www.inaturalist.org/photos/48689062","x":1},
+  "Lutjanus campechanus": {"f":"fish/lutjanus-campechanus.jpg","a":"Tia Offner","l":"CC BY","u":"https://www.inaturalist.org/photos/234084298","x":1},
+  "Trachinotus falcatus": {"f":"fish/trachinotus-falcatus.jpg","a":"Brian.gratwicke","l":"CC BY","u":"https://www.inaturalist.org/photos/195420","x":1},
+  "Paralichthys lethostigma": {"f":"fish/paralichthys-lethostigma.jpg","a":"Fishes of Texas team","l":"CC BY-SA","u":"https://www.inaturalist.org/photos/7583300","x":1},
+  "Hexagrammos decagrammus": {"f":"fish/hexagrammos-decagrammus.jpg","a":"Rand Workman","l":"CC BY-SA","u":"https://www.inaturalist.org/photos/299718406","x":1},
+  "Scorpaenichthys marmoratus": {"f":"fish/scorpaenichthys-marmoratus.jpg","a":"no rights reserved, uploaded by Alex Heyman","l":"CC0","u":"https://www.inaturalist.org/photos/112064909","x":1,"bg":"n"},
+  "Menticirrhus undulatus": {"f":"fish/menticirrhus-undulatus.jpg","a":"no rights reserved, uploaded by Jesse Rorabaugh","l":"CC0","u":"https://www.inaturalist.org/photos/4553877","x":1},
+  "Oncorhynchus kisutch": {"f":"fish/oncorhynchus-kisutch.jpg","a":"Quinn","l":"CC BY","u":"https://www.inaturalist.org/photos/480144973","x":1},
+  "Scomberomorus sierra": {"f":"fish/scomberomorus-sierra.jpg","a":"Alberto Alcalá","l":"CC BY","u":"https://www.inaturalist.org/photos/245454770","x":1,"bg":"n"},
+  "Micropogonias furnieri": {"f":"fish/micropogonias-furnieri.jpg","a":"Nicolas Olejnik","l":"CC BY","u":"https://www.inaturalist.org/photos/1428145","x":1,"bg":"n"},
+  "Centropomus parallelus": {"f":"fish/centropomus-parallelus.jpg","a":"Jose Luis Andrade Campos","l":"CC BY","u":"https://www.inaturalist.org/photos/12116461","x":1},
+  "Nematistius pectoralis": {"f":"fish/nematistius-pectoralis.jpg","a":"Kai Murphy","l":"CC BY","u":"https://www.inaturalist.org/photos/611277606","x":1,"bg":"n"},
+  "Pachymetopon blochii": {"f":"fish/pachymetopon-blochii.jpg","a":"Peter Southwood","l":"CC BY-SA","u":"https://www.inaturalist.org/photos/15457399","x":1},
+  "Pogonias cromis": {"f":"fish/pogonias-cromis.jpg","a":"Quinn","l":"CC BY","u":"https://www.inaturalist.org/photos/459154244","x":1},
+  "Pomadasys commersonnii": {"f":"fish/pomadasys-commersonnii.jpg","a":"no rights reserved, uploaded by Jean-Paul Boerekamps","l":"CC0","u":"https://www.inaturalist.org/photos/199617518","x":1,"bg":"n"},
+  "Paralabrax nebulifer": {"f":"fish/paralabrax-nebulifer.jpg","a":"TonyT","l":"CC BY","u":"https://www.inaturalist.org/photos/419866538","x":1,"bg":"n"},
+  "Sebastes melanops": {"f":"fish/sebastes-melanops.jpg","a":"Jeffrey Lee (he/him/his)","l":"CC BY","u":"https://www.inaturalist.org/photos/213421465","x":1},
+  "Cilus gilberti": {"f":"fish/cilus-gilberti.jpg","a":"Antonio W. Salas","l":"CC BY","u":"https://www.inaturalist.org/photos/88329138","x":1,"bg":"n"},
+  "Thyrsites atun": {"f":"fish/thyrsites-atun.jpg","a":"Steve Kerr","l":"CC BY","u":"https://www.inaturalist.org/photos/14079836","x":1},
+  "Pachymetopon grande": {"f":"fish/pachymetopon-grande.jpg","a":"Peter Southwood","l":"CC BY-SA","u":"https://www.inaturalist.org/photos/15539360","x":1},
   "Diplodus sargus": {"f":"fish/diplodus-sargus.jpg","a":"Werner","l":"Public domain","u":"https://commons.wikimedia.org/wiki/File:Diplodus_sargus_helenae.jpg","bg":"w","k":"paint"},
   "Pollachius pollachius": {"f":"fish/pollachius-pollachius.jpg","a":"Jonathan Couch","l":"Public domain","u":"https://commons.wikimedia.org/wiki/File:FMIB_46229_Pollack.jpeg","bg":"w","k":"paint"},
   "Gadus morhua": {"f":"fish/gadus-morhua.jpg","a":"made with Canva","l":"for this app","u":"","bg":"w","k":"ai"},
@@ -612,7 +865,7 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 let saved = store.get('tb.saved', []);
-const S = {loc:null, d:null, day:0, hour:null, tab:'surf', ft:store.get('tb.ft', false)};
+const S = {loc:null, d:null, day:0, hour:null, tab:'surf', ft:store.get('tb.ft', false), boat:store.get('tb.boat', false)};
 const key = l => l.lat.toFixed(3) + ',' + l.lon.toFixed(3);
 
 /* ---------- time helpers (location-local) ---------- */
@@ -620,7 +873,7 @@ const L = t => new Date(t + S.d.off);
 const p2 = n => String(n).padStart(2, '0');
 const hm = t => { const d = L(t); return p2(d.getUTCHours()) + ':' + p2(d.getUTCMinutes()); };
 const parseLocal = s => { const [a, b] = s.split('T'); const [y, m, d] = a.split('-').map(Number); const [h, mi] = b.split(':').map(Number); return Date.UTC(y, m - 1, d, h, mi); };
-const m2 = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2) + ' m';
+const m2 = v => (v < 0 ? '−' : S.d && S.d.tide.low ? '' : '+') + Math.abs(v).toFixed(2) + ' m';
 const dms = (v, p, n) => { const a = Math.abs(v), d = Math.floor(a), m = Math.round((a - d) * 60); return `${m === 60 ? d + 1 : d}°${p2(m === 60 ? 0 : m)}′${v >= 0 ? p : n}`; };
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -799,20 +1052,20 @@ function fishSvg(f, id) {
   }
   return `<svg viewBox="0 0 116 60" aria-hidden="true">${o}</svg>`;
 }
-function photoHtml(f, rk, i) {
+function photoHtml(f, i) {
   const p = PHOTOS[f.sci];
-  if (!p) return `<figure class="photo drawn">${fishSvg(f, rk + i)}</figure>`;
+  if (!p) return `<figure class="photo drawn">${fishSvg(f, 'f' + i)}</figure>`;
   const kind = { paint: 'Illustration', ai: 'AI illustration' }[p.k] || 'Photo';
   const who = p.a ? `${p.a}, ${p.l}` : p.l;
   const credit = p.u ? `<a href="${esc(p.u)}" target="_blank" rel="noopener">${kind}: ${esc(who)}</a>` : `${kind}: ${esc(who)}`;
-  return `<figure class="photo ${p.bg || ''}" data-r="${rk}" data-i="${i}"><img src="${esc(p.f)}" alt="${esc(f.n)}" loading="lazy" decoding="async"><figcaption>${credit}</figcaption></figure>`;
+  return `<figure class="photo ${p.bg || ''}" data-i="${i}"><img src="${esc((p.x ? DIR : '') + p.f)}" alt="${esc(f.n)}" loading="lazy" decoding="async"><figcaption>${credit}</figcaption></figure>`;
 }
 // if a photo file is missing (or the page is opened without the fish folder), show the drawing instead
 document.addEventListener('error', e => {
   const img = e.target; if (!(img instanceof HTMLImageElement)) return;
   const fig = img.closest('.photo'); if (!fig) return;
-  const r = fig.dataset.r, i = +fig.dataset.i;
-  fig.className = 'photo drawn'; fig.innerHTML = fishSvg(REGIONS[r].fish[i], r + i);
+  const i = +fig.dataset.i; if (!FISH[i]) return;
+  fig.className = 'photo drawn'; fig.innerHTML = fishSvg(FISH[i], 'f' + i);
 }, true);
 function bestFor(f, di) {
   let best = null, bs = -1;
@@ -823,7 +1076,7 @@ function bestFor(f, di) {
     const sc = p.str * lm * tm;
     if (sc > bs) { bs = sc; best = p; }
   }
-  return best;
+  return best && {...best, sc: bs};
 }
 
 /* ---------- surf ---------- */
@@ -1074,7 +1327,7 @@ function renderSurf() {
   $('sbest').innerHTML = day.best && day.best.q ? `Best in daylight: <b>${hm(day.best.t)}–${hm(day.best.t + 2 * H)}</b>, ${QN[day.best.q].toLowerCase()}` : day.best ? 'No rideable waves in daylight' : 'No daylight left today';
   const row = (n, a, T, d) => a == null || a < 0.05 ? '' : `<div class="sw"><b>${n}</b><span>${len(a)}</span><span>${Math.round(T)} s</span><span class="dir">${arrow(d)}<span>${cap(comp(d))}</span></span></div>`;
   $('swells').innerHTML = '<div class="sw"><span></span><span>Height</span><span>Period</span><span>From</span></div>' + row('Main swell', h.sh, h.sp, h.sd) + row('Second swell', h.h2, h.p2, h.d2) + row('Wind waves', h.wh, h.wp, h.wd);
-  drawRose(h); drawWave(h); drawHours(day, hr);
+  drawRose(h); drawWave(h); drawHours(day, hr); renderChecks(h);
   if (S.tab === 'surf') showWindy();
 }
 let overlay = 'waves';
@@ -1091,8 +1344,12 @@ function drawRose(h) {
   for (const [t, x, y] of [['N', 0, -92], ['E', 98, 5], ['S', 0, 103], ['W', -98, 5]]) o += `<text x="${x}" y="${y}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${t}</text>`;
   $('rose').innerHTML = o;
   $('rose').setAttribute('aria-label', `Beach faces ${comp(f.deg)}. Swell from ${h.sd != null ? comp(h.sd) : 'unknown'}, wind from ${h.wdir != null ? comp(h.wdir) : 'unknown'}.`);
-  $('facing').innerHTML = (f.src === 'you' ? '<option value="auto">Automatic</option>' : '') + DIRS.map((d, i) => `<option value="${i * 22.5}" ${comp(f.deg) === d ? 'selected' : ''}>${cap(d)}</option>`).join('');
-  $('fnote2').innerHTML = '<b style="color:var(--blue)">Teal</b> is swell, <b style="color:var(--coral)">red</b> is wind, and the sand is the beach. ' + ({guess: 'We guessed the direction from the usual swell. Set it to match your beach for a better rating.', coast: 'Found automatically from the shape of the coastline.', spot: `Checked on satellite photos${spotAt(S.loc) ? '' : ' for ' + esc(f.name)}.` + (f.sw ? ` Swell from the ${comp(f.sw)} wraps in here.` : ''), you: 'You set this direction. Choose Automatic to go back.'}[f.src]);
+  $('facing').innerHTML = DIRS.map((d, i) => `<option value="${i * 22.5}" ${comp(f.deg) === d ? 'selected' : ''}>${cap(d)}</option>`).join('');
+const you = f.src === 'you';
+  $('dbadge').textContent = you ? 'Set by you' : f.src === 'guess' ? 'Best guess by the app' : 'Calculated by the app'; $('dbadge').classList.toggle('you', you);
+  $('dface').textContent = 'Faces ' + comp(f.deg);
+  $('dauto').hidden = !you; $('dchange').hidden = !$('dpick').hidden; $('dchange').textContent = you ? 'Change it again' : 'Wrong? Change it';
+  $('fnote2').innerHTML = ({guess: 'We could only guess this from the usual swell, so please check it.', coast: 'We worked this out from the shape of the coastline. It is usually right, but small curved bays can fool it.', spot: `We checked this on satellite photos${spotAt(S.loc) ? '' : ' for ' + esc(f.name)}.` + (f.sw ? ` Swell from the ${comp(f.sw)} wraps in here.` : ''), you: 'The app now uses your direction for this place.'}[f.src]) + ' <b style="color:var(--blue)">Teal</b> is swell, <b style="color:var(--coral)">red</b> is wind, and the sand is the beach.';
 }
 // The breaking wave next to a 1.75 m surfer, both drawn to the same scale.
 function drawWave(h) {
@@ -1166,11 +1423,232 @@ function drawHours(day, hr) {
   svg.setAttribute('viewBox', `0 0 ${W} ${Ht}`); svg.innerHTML = o; svg._g = {pl, cw};
 }
 
+/* ---------- several sources, checked against each other ---------- */
+const DIR = COAST.slice(0, -5), CKAN = 'https://www.data.qld.gov.au/api/3/action/datastore_search?resource_id=';
+const getJson = (u, ms = 6000) => fetch(u, {signal: AbortSignal.timeout(ms)}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+const median = v => { v = [...v].sort((a, b) => a - b); const n = v.length; return n % 2 ? v[n >> 1] : (v[n / 2 - 1] + v[n / 2]) / 2; };
+const ckan = (id, filters, more = '') => getJson(CKAN + id + '&filters=' + encodeURIComponent(JSON.stringify(filters)) + more).then(j => j.result.records);
+// Queensland Government tide tables: name, lat, lon, 1 if it sits up a river or inside a bay, table for each year
+const QTIDE = [["Gold Coast Seaway",-27.935,153.432,0,{2027:"784e567b-e780-490d-acea-919c52bbf274",2026:"94a28942-b589-4c41-849c-619bae60f2ba"}],["Southport",-27.967,153.415,1,{2027:"c96e164a-3b5c-4e6c-bac5-a22ab53ddfad",2026:"6337d808-ff90-4889-9a52-b2c3f77dcccd"}],["Brisbane Bar",-27.367,153.167,1,{2027:"f950544c-f5c1-49d5-b366-af2607c5493c",2026:"6a625dd1-7b8c-4689-92e3-9be4fd777709"}],["Scarborough",-27.193,153.11,1,{2027:"ed238d1b-080e-40e3-b15c-8ee74e854de3",2026:"74d2b81f-2657-42dd-a193-7bc77fdb48b9"}],["Shorncliffe",-27.328,153.086,1,{2027:"5da2f3ec-eff6-4a8f-9324-4b25238350c9",2026:"a897ceff-80fd-40fa-9645-257f283e59b5"}],["Tangalooma Jetty",-27.178,153.37,1,{2027:"42a47de7-1724-4092-adf5-e5921397965c",2026:"9d73ece4-551b-4474-9c4d-e8bd0812542c"}],["Mooloolaba",-26.684,153.119,0,{2027:"3b846b9c-09b2-47f4-b1a8-07a8da59d355",2026:"58920636-0eb3-419f-bc28-68e1d0b88c82"}],["Noosa Head",-26.383,153.1,0,{2027:"46d20b05-c988-41e7-a4c8-c9bbaf777974",2026:"1977d083-3119-41aa-8758-3980f3eb8a3f"}],["Waddy Point K'gari",-24.97,153.35,0,{2027:"0492ad31-e659-41d7-8c76-a95285140730",2026:"e8defc9c-870b-47d8-8467-c40b37c4c448"}],["Tin Can Bay Snapper Creek",-25.905,153.0,1,{2027:"d8965d65-2392-40fc-a561-106390f5c9e9",2026:"949977d3-d128-4cea-9ce2-a832ee44955e"}],["Urangan",-25.293,152.911,1,{2027:"a737e60e-8e17-4687-a1ec-7a459b87d29e",2026:"3998fbdc-4e89-44b7-b544-904e64a12dd8"}],["Burnett Heads",-24.76,152.4,0,{2027:"5e6e51b1-580b-4515-bbc6-1e5e03f6aee6",2026:"64f15daf-b8b3-474a-ae23-ec28a6b2f9b1"}],["South Trees",-23.855,151.313,1,{2027:"4cd5cf90-5aed-4a0e-86a0-503507592ae5",2026:"0669040b-75cb-46b1-9ee6-47c799eab252"}],["Port Alma",-23.583,150.866,1,{2027:"d4b966dc-6c06-4a06-b933-cc99dfefb629",2026:"f84c4c03-ea95-4564-9f8f-757e668967cf"}],["Rosslyn Bay",-23.161,150.79,0,{2027:"4b0dc5be-c232-4461-a6a6-3550da605529",2026:"14d386ed-e2f3-4210-a736-9cf10721e947"}],["Hay Point",-21.276,149.309,0,{2027:"279f3ac9-c987-432e-94cd-15d30b9f9736",2026:"cf26e8ce-36ef-4e23-a16f-01014d9e76bf"}],["Mackay",-21.107,149.227,0,{2027:"72fe64d7-f482-4d40-b055-553b96ed33f3",2026:"2cd8f3ed-7f9c-492f-ba3a-75081fb3bd2b"}],["Shute Harbour",-20.293,148.785,0,{2027:"9a8da85f-2799-4668-b5a8-2953bfdce195",2026:"35c2e31e-b648-4334-bcf9-b44a37c7b9ca"}],["Bowen",-20.022,148.251,0,{2027:"f98f4dd7-4d72-4ccf-bbdc-669e4c4f624b",2026:"d4324ba3-322a-4d7c-b9d2-9b1703f96f76"}],["Abbot Point",-19.86,148.09,0,{2027:"4fb76039-7cbd-47fc-a304-4237eb1d9f60",2026:"47e590ab-8624-4a4c-a32a-a598ff5e1419"}],["Cape Ferguson",-19.277,147.06,0,{2027:"dcbd7018-b504-4878-9ded-59781e33c0ba",2026:"b1f18899-48da-4389-b9b1-8322bcceedc2"}],["Townsville",-19.254,146.835,0,{2027:"0972649c-8afd-4bbd-a1a9-60da1f93f2a5",2026:"af1244df-96c1-426f-9e97-1c815e4922e9"}],["Lucinda",-18.522,146.386,0,{2027:"5d2ee683-51a4-4709-8f3f-7a31a46f9484",2026:"d7dcc457-64de-4782-ad13-06c4ed553e8d"}],["Cardwell",-18.262,146.033,0,{2027:"e753aa9a-de8a-4ac8-97c7-f956a6e5144e",2026:"89739b0f-bd81-47c6-94cb-b90e64f39773"}],["Clump Point",-17.868,146.12,0,{2027:"3b2a8e20-d051-407c-953c-4b6d9cab5c45",2026:"6428d243-f37f-43b6-b542-867dfea6482f"}],["Mourilyan",-17.6,146.124,0,{2027:"39c59e72-8d26-425d-b311-00ef4a70b0d1",2026:"f351433f-60fc-450e-8cbc-b610140ee8ef"}],["Cairns",-16.925,145.78,0,{2027:"5910da5d-d512-4c00-85cd-7874c7355279",2026:"79eddebd-1fb2-45b9-bdbb-56a912f71657"}],["Palm Cove",-16.742,145.673,0,{2027:"3243ab94-429b-42f1-94cb-ff946e1e6c38"}],["Port Douglas",-16.484,145.46,0,{2027:"f79205b7-bb7f-49bb-872d-615cdc45d0b8",2026:"02504931-484f-4d44-9345-9f8553a772b6"}],["Cooktown",-15.46,145.248,0,{2027:"8bbde58f-2200-4375-906d-b5e27a70e51d",2026:"f1672073-ec1a-452a-b2a6-d32779efcaa8"}],["Cape Flattery",-14.965,145.31,0,{2027:"bebf96c3-66b1-4301-b7f0-9ea33e6151c4",2026:"d6dcebf9-4eaf-4529-82fd-17a3a5225459"}],["Lizard Island",-14.665,145.45,0,{2027:"98e5d171-7e4e-4edb-ae5f-a1746dd57384",2026:"6a76b241-c0e5-43e5-a8ec-32760df160d2"}],["Thursday Island",-10.587,142.222,1,{2027:"e2d12cb6-7baa-48db-a5bd-4480293be25c",2026:"ccee5ff2-f48d-43e3-8783-4c9719206fd3"}],["Weipa",-12.67,141.863,1,{2027:"8112f704-b1a4-4c91-a521-4e98afd4f813",2026:"53165a16-84d4-4bc3-be3a-1c42b33a46eb"}],["Karumba",-17.493,140.834,1,{2027:"fd65253b-131f-4dad-8179-3ae45497f4dc",2026:"fb79c169-4613-4b75-a71f-112fe7457c41"}]];
+// Queensland Government wave buoys
+const QBUOY = [["Caloundra",-26.847,153.154],["North Moreton Bay",-26.899,153.282],["Mooloolaba",-26.567,153.181],["Gladstone",-23.895,151.502],["Emu Park",-23.303,151.072],["Townsville",-19.176,147.075],["Wide Bay",-25.761,153.203],["Bundaberg",-24.669,152.497],["Tweed Heads Mk4",-28.177,153.578],["Mackay Mk4",-21.035,149.548],["Palm Beach Mk4",-28.1,153.486],["Brisbane Mk4",-27.489,153.633],["Gold Coast Mk4",-27.965,153.442],["Tweed Offshore",-28.217,153.682],["Bilinga",-28.142,153.513],["Cairns Mk4",-16.733,145.712],["Woorim",-27.066,153.215]];
+const ptAt = (p, t) => { let i = Math.min(p.length - 1, Math.max(1, Math.ceil((t - p[0][0]) / (p[1][0] - p[0][0])))); const [ta, a] = p[i - 1], [tb, b] = p[i]; return a + (b - a) * (t - ta) / (tb - ta); };
+// a smooth curve through known high and low tides
+function curve(ex) {
+  const pts = [];
+  for (let i = 1; i < ex.length; i++) for (let t = Math.ceil(ex[i - 1].t / (10 * M)) * 10 * M; t < ex[i].t; t += 10 * M)
+    pts.push([t, ex[i - 1].h + (ex[i].h - ex[i - 1].h) * (1 - Math.cos(Math.PI * (t - ex[i - 1].t) / (ex[i].t - ex[i - 1].t))) / 2]);
+  return pts;
+}
+async function officialTide(loc, d0) {
+  const best = QTIDE.map(q => ({q, km: kmTo(loc, {lat: q[1], lon: q[2]})})).filter(x => x.km < 60).sort((a, b) => a.km + a.q[3] * 15 - b.km - b.q[3] * 15)[0];
+  if (!best) return [];
+  const days = {};
+  for (let i = -1; i <= 8; i++) { const d = new Date(d0 + i * D + 12 * H + 10 * H); (days[d.getUTCFullYear()] ??= []).push(`${p2(d.getUTCDate())}/${p2(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}`); }
+  if (Object.keys(days).some(y => !best.q[4][y])) return [];
+  const rows = (await Promise.all(Object.entries(days).map(([y, dd]) => ckan(best.q[4][y], {Date: dd}, '&limit=100')))).flat();
+  const ex = rows.map(r => { const [d, m, y] = r.Date.split('/').map(Number), [h, mi] = r.Time.split(':').map(Number); return {t: Date.UTC(y, m - 1, d, h, mi) - 10 * H, h: +r.Reading, hi: +r.Ind > 0}; }).sort((a, b) => a.t - b.t);
+  if (ex.length < 20) return [];
+  return [{kind: 'official', name: best.q[0], who: 'Queensland Government tide tables', km: best.km, bay: best.q[3], ex, pts: curve(ex), low: true}];
+}
+let tideIx, tideCalc;
+async function gaugeTides(loc, d0) {
+  tideIx ??= getJson(DIR + 'tides/index.json').catch(e => { tideIx = null; throw e; });
+  tideCalc ??= import(new URL(DIR + 'tides/predictor.js', document.baseURI)).catch(e => { tideCalc = null; throw e; });
+  const [ix, calc] = await Promise.all([tideIx, tideCalc]), want = new Set(), dx = 0.6 / Math.max(0.2, Math.cos(loc.lat * RAD));
+  for (const a of [-0.6, 0.6]) for (const b of [-dx, dx]) want.add(Math.floor(((loc.lon + b + 540) % 360 - 180) / 10) * 10 + '_' + Math.floor((loc.lat + a) / 10) * 10);
+  const st = (await Promise.all([...want].filter(k => ix.tiles.includes(k)).map(k => getJson(DIR + `tides/${k}.json`)))).flat();
+  const near = st.map(s => ({s, km: kmTo(loc, {lat: s[1], lon: s[2]})})).filter(x => x.km < 60).sort((a, b) => a.km - b.km).slice(0, 3);
+  return near.map(({s, km}) => {
+    const c = []; for (let i = 0; i < s[5].length; i += 3) c.push({name: ix.names[s[5][i]], amplitude: s[5][i + 1] / 1000, phase: s[5][i + 2] / 10});
+    const off = s[6], P = calc.createTidePredictor(c, {offset: s[4] ?? 0});
+    let ex = P.getExtremesPrediction({start: new Date(d0 - 8 * H), end: new Date(d0 + 7 * D + 8 * H)}).map(e => ({t: +e.time, h: e.level, hi: e.high}));
+    if (off) ex = ex.map(e => ({hi: e.hi, t: e.t + off[e.hi ? 3 : 4] * M, h: off[0] ? e.h * off[e.hi ? 1 : 2] : e.h + off[e.hi ? 1 : 2]}));
+    return {kind: 'gauge', name: s[0], who: {T: 'Tide gauge record (TICON-4)', N: 'US NOAA tide station', K: 'Norwegian Mapping Authority', C: 'Canadian Hydrographic Service'}[s[3]], km, ex, pts: curve(ex), low: s[4] != null};
+  }).filter(x => x.ex.length > 8);
+}
+// typical difference in tide time between two sources, in minutes
+function tideGap(a, b) {
+  const v = [];
+  for (const e of a.ex) { const m = b.ex.filter(x => x.hi === e.hi).reduce((p, x) => !p || Math.abs(x.t - e.t) < Math.abs(p.t - e.t) ? x : p, null); if (m && Math.abs(m.t - e.t) < 4 * H) v.push(Math.abs(m.t - e.t) / M); }
+  return v.length > 4 ? median(v) : null;
+}
+const tideRange = s => { const h = s.ex.filter(e => e.hi).map(e => e.h), l = s.ex.filter(e => !e.hi).map(e => e.h); return h.length && l.length ? median(h) - median(l) : 0; };
+// Official tables beat gauge predictions, and gauges beat the computer model. Distance, a sheltered position and disagreeing with the rest count against a source.
+// A gauge more than 5 km off that turns at quite another time than the open sea is probably inside a different harbour.
+function pickTide(all) {
+  const model = all.find(s => s.kind === 'model');
+  for (const s of all) {
+    const gaps = all.filter(x => x !== s).map(x => tideGap(s, x)).filter(x => x != null);
+    s.trust = ({official: 100, gauge: 85, model: 45})[s.kind] - s.km * 0.9 - (s.bay ? 15 : 0) - (gaps.length > 1 ? Math.min(40, median(gaps) / 3) : 0) - (s.kind !== 'model' && tideRange(s) < 0.3 ? 50 : 0)
+      - (s.kind === 'gauge' && s.km > 5 && tideGap(s, model) > 25 ? 40 : 0);
+  }
+  return [...all].sort((a, b) => b.trust - a.trust)[0];
+}
+async function buoyFor(loc) {
+  const b = QBUOY.map(q => ({q, km: kmTo(loc, {lat: q[1], lon: q[2]})})).filter(x => x.km < 45).sort((x, y) => x.km - y.km).slice(0, 2), t = Date.now();
+  const got = await Promise.all(b.map(async ({q, km}) => {
+    const r = (await ckan('2bbef99e-9974-49b9-a316-57402b00609c', {Site: q[0]}, '&limit=6&sort=' + encodeURIComponent('Seconds desc'))).map(r => ({t: r.Seconds * 1000, h: +r.Hs, T: +r.Tp, d: +r.Direction, sst: +r.SST})).filter(r => r.h > 0 && t - r.t < 6 * H && r.t < t + H)[0];
+    return r && {...r, name: q[0].replace(/ Mk4$/, ''), km};
+  }).map(p => p.catch(() => null)));
+  return got.find(Boolean) || null;
+}
+const WAVES = {ecmwf_wam025: 'ECMWF, Europe', ncep_gfswave025: 'NOAA, USA', gwam: 'DWD, Germany', meteofrance_wave: 'Météo-France'};
+const WINDS = {ecmwf_ifs025: 'ECMWF, Europe', gfs_seamless: 'NOAA, USA', icon_seamless: 'DWD, Germany', ukmo_seamless: 'Met Office, UK', gem_seamless: 'Canada'};
+function many(j, field, models) {
+  const at = new Map();
+  if (j && j.hourly) j.hourly.time.forEach((s, i) => at.set(parseLocal(s) - j.utc_offset_seconds * 1000, Object.keys(models).map(m => (j.hourly[`${field}_${m}`] || [])[i] ?? null)));
+  return at;
+}
+// Put the checked numbers into the hourly forecast.
+function combine(sea, mw, ww, buoy, sat) {
+  const H1 = many(mw, 'wave_height', WAVES), V = many(ww, 'wind_speed_10m', WINDS), W = many(ww, 'wind_direction_10m', WINDS), clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  let bias = 1;
+  for (const h of sea) {
+    h.hs = (H1.get(h.t) || []).filter(x => x != null);
+    h.mid = h.hs.length > 1 ? median(h.hs) : h.H;
+    const v = V.get(h.t), w = W.get(h.t); h.vs = [];
+    if (v) {
+      // use the forecast that sits closest to all the others, so speed and direction belong together
+      const c = v.map((k, i) => k == null || w[i] == null ? null : {k, d: w[i], x: k * Math.sin(w[i] * RAD), y: k * Math.cos(w[i] * RAD)}).filter(Boolean);
+      h.vs = c.map(q => q.k);
+      if (c.length > 2) {
+        const b = c.map(q => ({q, s: c.reduce((n, r) => n + Math.hypot(q.x - r.x, q.y - r.y), 0)})).sort((m, n) => m.s - n.s)[0].q;
+        if (h.wg != null && h.ws) h.wg = Math.max(b.k, h.wg * clamp(b.k / h.ws, 0.6, 1.6)); else h.wg ??= b.k;
+        h.ws = b.k; h.wdir = b.d;
+      }
+    }
+  }
+  const at = buoy && sea.reduce((p, h) => Math.abs(h.t - buoy.t) < Math.abs(p.t - buoy.t) ? h : p);
+  if (at && at.mid) bias = clamp(buoy.h / at.mid, 0.65, 1.5);
+  const ref = sea.reduce((p, h) => Math.abs(h.t - Date.now()) < Math.abs(p.t - Date.now()) ? h : p), sst0 = ref.wt0;
+  const good = x => x != null && x > -3 && x < 40, temps = {model: sst0, sat: good(sat) ? sat : null, buoy: buoy && good(buoy.sst) && buoy.sst > 0 ? buoy.sst : null};
+  const best = temps.buoy ?? (temps.sat != null && sst0 != null ? (temps.sat + sst0) / 2 : temps.sat ?? sst0);
+  for (const h of sea) {
+    const f = (h.H ? clamp((h.mid ?? h.H) / h.H, 0.6, 1.6) : 1) * (1 + (bias - 1) * Math.exp(-Math.abs(h.t - (buoy ? buoy.t : 0)) / (8 * H)));
+    for (const k of ['H', 'sh', 'h2', 'wh']) if (h[k] != null) h[k] *= f;
+    if (h.wt0 != null && sst0 != null && best != null) h.wt0 += best - sst0; else if (h.wt0 == null) h.wt0 = best ?? null;
+  }
+  return temps;
+}
+const lab = (n, s) => `<span class="agree a${n}">${s}</span>`;
+function renderChecks(h) {
+  const b = S.d.buoy, row = (n, v, a, s) => `<div class="chk"><div><b>${n}</b><span>${v}</span></div><div>${a}<div class="k">${s}</div></div></div>`, r = [];
+  const deg = t => Math.round((S.ft ? t * 1.8 + 32 : t) * 10) / 10 + '°';
+  if (h.H != null && h.hs) {
+    const lo = Math.min(...h.hs), hi = Math.max(...h.hs), d = hi - lo, n = h.hs.length, w = d <= Math.max(0.3, h.mid * 0.25) ? 3 : d <= Math.max(0.6, h.mid * 0.55) ? 2 : 1;
+    r.push(row('Waves at sea', len(h.H), n > 1 ? lab(w, ['', 'Sources disagree', 'Mostly agree', 'Sources agree'][w]) : lab(2, 'One source'), (n > 1 ? `${n} forecasts say ${len(lo)} to ${len(hi)}. ` : '') + (b ? `The ${esc(b.name)} buoy, ${Math.round(b.km)} km away, measured ${len(b.h)} at ${hm(b.t)}, so the next hours are adjusted to it.` : n > 1 ? 'We use the middle one.' : '')));
+  }
+  if (h.ws != null) {
+    const v = h.vs, lo = Math.min(...v), hi = Math.max(...v), n = v.length, w = hi - lo <= 10 ? 3 : hi - lo <= 20 ? 2 : 1;
+    r.push(row('Wind', wspd(h.ws), n > 1 ? lab(w, ['', 'Sources disagree', 'Mostly agree', 'Sources agree'][w]) : lab(2, 'One source'), n > 1 ? `${n} weather services say ${wspd(lo)} to ${wspd(hi)}. We use the one closest to the rest.` : ''));
+  }
+  const T = S.d.temps, list = [T.buoy != null && `the buoy measured ${deg(T.buoy)}`, T.sat != null && `NOAA satellites say ${deg(T.sat)}`, T.model != null && `the forecast says ${deg(T.model)}`].filter(Boolean), tv = [T.buoy, T.sat, T.model].filter(x => x != null);
+  if (tv.length) { const d = Math.max(...tv) - Math.min(...tv), w = d <= 1 ? 3 : d <= 2.2 ? 2 : 1; r.push(row('Water', h.wt0 != null ? deg(h.wt0) : '—', tv.length > 1 ? lab(w, ['', 'Sources disagree', 'Mostly agree', 'Sources agree'][w]) : lab(2, 'One source'), cap(list.join(', ')) + '.')); }
+  $('checks').innerHTML = r.join('');
+}
+function renderTideSources() {
+  const u = S.d.tide, now = Date.now(), from = S.day === 0 ? now : S.d.d0 + S.day * D, nx = s => s.ex.find(e => e.hi && e.t > from), a = nx(u);
+  const others = S.d.tides.filter(s => s !== u), gaps = others.map(s => tideGap(u, s)).filter(x => x != null), g = gaps.length ? Math.max(...gaps) : null;
+  const place = s => s.kind === 'model' ? 'Open-Meteo computer model' : s.name, sub = s => s.kind === 'model' ? 'Worldwide 8 km grid' : `${s.who}, ${Math.max(1, Math.round(s.km))} km away`;
+  $('tused').innerHTML = `<span class="badge">Most trusted source</span><div class="big" style="font-size:24px;margin-top:8px">${esc(place(u))}</div><div>${esc(sub(u))}</div>`;
+  $('tagree').textContent = g == null ? 'No other source covers this place, so we could not compare it.' : g <= 20 ? `The other sources agree to within about ${Math.max(5, Math.ceil(g / 5) * 5)} minutes.` : `The other sources differ by up to about ${Math.ceil(g / 5) * 5} minutes. We use the one above because ${u.kind === 'official' ? 'it is the official table' : u.kind === 'gauge' ? 'it comes from a real tide gauge nearby' : 'the nearest gauges are in a different harbour or bay, or the tide here is very small'}.`;
+  $('tsrc').innerHTML = [u, ...others].map(s => {
+    const e = a && s.ex.filter(x => x.hi).reduce((p, x) => !p || Math.abs(x.t - a.t) < Math.abs(p.t - a.t) ? x : p, null), d = e && Math.round((e.t - a.t) / M);
+    return `<div class="chk"><div><b>${esc(place(s))}</b><span class="k">${esc(sub(s))}</span></div><div><b>${e ? hm(e.t) : '—'}</b><div class="k">${s === u ? 'Used in the app' : !e ? '' : d === 0 ? 'Same time' : `${Math.abs(d)} min ${d > 0 ? 'later' : 'earlier'}`}</div></div></div>`;
+  }).join('');
+}
+
+/* ---------- which fish live here, and the chance of catching them ---------- */
+const nearKey = l => l.lat.toFixed(1) + ',' + l.lon.toFixed(1);
+async function fishRecords(loc) {
+  const k = nearKey(loc), all = store.get('tb.fish2', {}), c = all[k];
+  if (c && Date.now() - c.at < 30 * D) return c;
+  // only a rounded position is sent
+  const lat = +loc.lat.toFixed(1), lon = +loc.lon.toFixed(1), back = {}; for (const s in TAXA) back[TAXA[s]] = ALIAS[s] || s;
+  const names = [...Object.keys(TAXA).filter(s => s !== 'Chrysophrys auratus'), 'Pagrus auratus'], known = new Set(Object.keys(TAXA).map(s => ALIAS[s] || s));
+  let out;
+  for (const km of [60, 200]) {
+    const y = km / 111, x = Math.min(20, y / Math.max(0.15, Math.cos(lat * RAD))), n = {}, box = [[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]].map(([a, b]) => `${(lon + a * x).toFixed(2)} ${(lat + b * y).toFixed(2)}`).join(',');
+    const twice = u => getJson(u, 12000).catch(() => new Promise(r => setTimeout(r, 1500)).then(() => getJson(u, 12000)));
+    const [i, o] = await Promise.allSettled([
+      twice(`https://api.inaturalist.org/v1/observations/species_counts?quality_grade=research&lat=${lat}&lng=${lon}&radius=${km}&per_page=200&taxon_id=${Object.values(TAXA).join(',')}`),
+      twice(`https://api.obis.org/v3/checklist?size=400&scientificname=${encodeURIComponent(names.join(','))}&geometry=${encodeURIComponent(`POLYGON((${box}))`)}`)]);
+    if (i.status === 'rejected' && o.status === 'rejected') throw new Error('records');
+    const add = (s, j, v) => { if (known.has(s)) (n[s] ??= [0, 0])[j] += v; };
+    if (i.value) for (const r of i.value.results) add(back[r.taxon.id] ?? back[(r.taxon.ancestor_ids || []).find(t => back[t])], 0, r.count);
+    if (o.value) for (const r of o.value.results) add(ALIAS[r.scientificName] || r.scientificName, 1, r.records);
+    out = {at: Date.now(), km, n, src: [i.status === 'fulfilled', o.status === 'fulfilled']};
+    if (Object.keys(n).length >= 8) break;
+  }
+  if (out.src[0] && out.src[1]) { all[k] = out; const keep = Object.entries(all).sort((a, b) => b[1].at - a[1].at).slice(0, 15); store.set('tb.fish2', Object.fromEntries(keep)); }
+  return out;
+}
+function fishHere() {
+  const loc = S.loc, rk = regionOf(loc.lat, loc.lon), reg = REGIONS[rk], rec = S.d.rec, seen = new Set(), list = [], south = loc.lat < 0;
+  const put = (f, hs) => {
+    if (seen.has(f.sci) || !(f.ch || CHANCE[f.sci]) || (ONLY[f.sci] && !ONLY[f.sci].includes(rk))) return;
+    seen.add(f.sci); f = {...f, ch: f.ch || CHANCE[f.sci], hs};
+    if (inSEQ(loc) && SEQ[f.sci]) f = {...f, ...SEQ[f.sci], hs: true};
+    if (rk === 'aus' && loc.lon > 165 && NZ[f.sci]) f = {...f, ...NZ[f.sci]};
+    if (f.hs !== south && f.m.length < 12) f.m = f.m.map(m => (m + 5) % 12 + 1);
+    list.push(f);
+  };
+  if (!reg.general) for (const f of reg.fish) put(f, rk === 'aus' || rk === 'safr');
+  if (rec && rec !== 'fail') { for (const f of EXTRA) put(f, f.hs); for (const [k, r] of Object.entries(REGIONS)) if (!r.general && k !== rk) for (const f of r.fish) put(f, k === 'aus' || k === 'safr'); }
+  if (rec && rec !== 'fail') {
+    // where hundreds of fish have been photographed but never this one, old catalogue records count for little
+    const seenMuch = Object.values(rec.n).reduce((n, r) => n + r[0], 0) > 250, base = inSEQ(loc) ? SEQ_COMMON : {};
+    return {rk, list: list.filter(f => (f.rec = rec.n[f.sci]) || base[f.sci]).map(f => {
+      const [i, o] = f.rec || [0, 0], s = i + Math.min(o, 3 * i + 10);
+      return {...f, p: Math.max(base[f.sci] || 0, s / (s + 6) * (i && o ? 1 : i || !rec.src[0] ? 0.8 : seenMuch ? 0.25 : 0.7))};
+    })};
+  }
+  return {rk, list: list.map(f => ({...f, p: inSEQ(loc) && SEQ_COMMON[f.sci] || 0.6}))};
+}
+function chanceOf(f, di) {
+  const b = bestFor(f, di), ins = f.m.includes(di.month), warm = Math.abs(S.loc.lat) < 18;
+  return {f, bp: b, ins, pct: f.ch[S.boat ? 1 : 0] * Math.pow(f.p, 0.7) * (ins ? 1 : warm ? 0.6 : 0.3) * (0.7 + 0.3 * (b ? b.sc : 0.3))};
+}
+let FISH = [];
+function renderFish(di) {
+  const {rk, list} = fishHere(), rec = S.d.rec, wait = rec == null, fail = rec === 'fail', gen = !list.length && REGIONS[rk].general;
+  $('fh').textContent = `Fish near ${S.loc.name}`;
+  for (const b of $('from').children) b.setAttribute('aria-pressed', (b.dataset.f === 'boat') === !!S.boat);
+  $('fnote').hidden = !(wait || fail || (!list.length));
+  $('fnote').textContent = wait ? 'Checking which fish have been recorded near here…' : fail ? (list.length ? 'The local fish records didn’t load, so this is the usual list for the region. Press Refresh to try again.' : 'The local fish records didn’t load. These are fish groups found on many coasts. Press Refresh to try again.') : 'No local records of these fish were found near this place.';
+  $('freg').textContent = rec && !fail ? `Recorded within about ${rec.km} km` : '';
+  if (wait) { $('fish').innerHTML = ''; $('more').hidden = true; return; }
+  const all = list.map(f => chanceOf(f, di)).sort((a, b) => b.pct - a.pct), show = all.filter(x => x.pct >= 9.5).slice(0, 12), rest = all.filter(x => !show.includes(x));
+  FISH = gen && fail ? REGIONS.other.fish : [...show, ...rest].map(x => x.f);
+  if (gen && fail) { $('fish').innerHTML = FISH.map((f, i) => `<article class="card fish">${photoHtml(f, i)}<h3>${esc(f.n)}</h3>${fishMore(f, di)}</article>`).join(''); $('more').hidden = true; return; }
+  const vis = S.allFish ? [...show, ...rest] : show;
+  $('more').hidden = !rest.length; $('more').textContent = S.allFish ? 'Hide less likely fish' : `Show ${rest.length} less likely fish`; $('more').setAttribute('aria-expanded', !!S.allFish);
+  $('fish').innerHTML = vis.map(({f, bp, ins, pct}, i) => {
+    const r = Math.round(pct / 5) * 5, txt = r < 5 ? 'Under 5%' : r + '%', n = f.rec ? f.rec[0] + f.rec[1] : 0;
+    return `<article class="card fish">
+      ${photoHtml(f, i)}
+      <div><h3>${esc(f.n)}</h3><div class="sci">${esc(f.sci)}</div></div>
+      <div class="odds"><b>${txt}</b><span>chance ${S.boat ? 'from a boat' : 'from the shore'}</span><div class="meter" aria-hidden="true"><i style="width:${Math.max(3, Math.min(100, pct))}%"></i></div></div>
+      <div class="why"><span class="season ${ins ? 'in' : 'out'}">${ins ? 'In season' : 'Out of season'}</span>${n ? `<span>${n > 999 ? 'Over 1,000' : n} local record${n === 1 ? '' : 's'}</span>` : ''}</div>
+      ${bp ? `<div class="when"><span>Best ${S.day === 0 ? 'today' : 'this day'}</span><b>${hm(bp.s)}–${hm(bp.e)}</b></div>` : ''}
+      ${f.bait.length ? `<div><div class="lbl">Bait</div><div class="tags">${f.bait.map(x => `<span>${esc(x)}</span>`).join('')}</div></div>` : ''}
+      <details><summary>Where, lures, tips and season</summary>${fishMore(f, di)}</details>
+    </article>`;
+  }).join('') || '<p>No fish have a good chance on this day. Look at the less likely ones below, or pick another day.</p>';
+}
+const fishMore = (f, di) => `<div class="fmore">
+  <div class="prefs"><span>Bites best: <b>${LIGHT[f.li]}</b></span><span><b>${TIDE[f.ti]}</b></span></div>
+  <div><div class="lbl">Where</div>${esc(f.wh)}</div>
+  ${f.lure.length ? `<div><div class="lbl">Lures and rigs</div><div class="tags">${f.lure.map(x => `<span>${esc(x)}</span>`).join('')}</div></div>` : ''}
+  <div><div class="lbl">Tips</div><ul>${f.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>
+  <div><div class="lbl">Season</div><div class="months">${MO.map((mn, k) => `<span class="${f.m.includes(k + 1) ? 'on' : ''} ${k + 1 === di.month ? 'cur' : ''}" title="${mn}">${mn[0]}</span>`).join('')}</div></div></div>`;
+
 /* ---------- data loading ---------- */
 let loadId = 0;
 async function load(loc, keepDay) {
   const id = ++loadId;
-  S.loc = loc; store.set('tb.last', loc); document.body.classList.remove('noloc');
+  S.loc = loc; S.allFish = false; $('dpick').hidden = true; store.set('tb.last', loc); document.body.classList.remove('noloc');
   $('refresh').disabled = true; $('refresh').textContent = 'Refreshing…';
   $('pname').textContent = loc.name; $('psub').textContent = loc.sub || '';
   $('pcoord').textContent = `${dms(loc.lat, 'N', 'S')}  ${dms(loc.lon, 'E', 'W')}`;
@@ -1185,7 +1663,13 @@ async function load(loc, keepDay) {
   try {
     const u = `https://marine-api.open-meteo.com/v1/marine?latitude=${loc.lat}&longitude=${loc.lon}&minutely_15=sea_level_height_msl&hourly=sea_level_height_msl,wave_height,swell_wave_height,swell_wave_direction,swell_wave_period,secondary_swell_wave_height,secondary_swell_wave_direction,secondary_swell_wave_period,wind_wave_height,wind_wave_direction,wind_wave_period,sea_surface_temperature&timezone=auto&forecast_days=7&cell_selection=sea`;
     const wu = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&hourly=temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m&timezone=auto&forecast_days=7`;
-    const [j, w, coast] = await Promise.all([fetch(u).then(r => r.json()), fetch(wu).then(r => r.json()).catch(() => null), spotAt(loc) || nearSpot(loc, 2) ? null : coastFace(loc.lat, loc.lon).catch(() => null)]);
+    const quiet = p => p.catch(() => null), ll = `latitude=${loc.lat}&longitude=${loc.lon}`;
+    const [j, w, mw, ww, buoy, sat, coast] = await Promise.all([fetch(u).then(r => r.json()), fetch(wu).then(r => r.json()).catch(() => null),
+      quiet(getJson(`https://marine-api.open-meteo.com/v1/marine?${ll}&hourly=wave_height&models=${Object.keys(WAVES)}&timezone=auto&forecast_days=7&cell_selection=sea`)),
+      quiet(getJson(`https://api.open-meteo.com/v1/forecast?${ll}&hourly=wind_speed_10m,wind_direction_10m&models=${Object.keys(WINDS)}&timezone=auto&forecast_days=7`)),
+      quiet(buoyFor(loc)),
+      quiet(getJson(`https://pae-paha.pacioos.hawaii.edu/erddap/griddap/dhw_5km.json?CRW_SST%5B(last)%5D%5B(${loc.lat})%5D%5B(${loc.lon})%5D`, 3500).then(x => x.table.rows[0][3])),
+      spotAt(loc) || nearSpot(loc, 2) ? null : coastFace(loc.lat, loc.lon).catch(() => null)]);
     if (id !== loadId) return;
     if (j.error) throw new Error(j.reason || 'No data');
     const off = j.utc_offset_seconds * 1000;
@@ -1198,7 +1682,13 @@ async function load(loc, keepDay) {
     if (pts.length < 12) throw new Error('nodata');
     const d0 = Math.floor((Date.now() + off) / D) * D - off;
     const a = astro(loc.lat, loc.lon, d0 - 4 * H, d0 + 7 * D + 4 * H);
-    S.d = {off, pts, step, d0, ex: extremes(pts, step), ev: a.ev, tz: j.timezone_abbreviation || ''};
+    // Checked against 22 tide gauges around the world: the model's tides run about 30 minutes early, so move them back.
+    for (const p of pts) p[0] += 30 * M;
+    const model = {kind: 'model', name: 'Open-Meteo', km: 0, ex: extremes(pts, step), pts};
+    const found = await Promise.all([officialTide(loc, d0).catch(() => []), gaugeTides(loc, d0).catch(() => [])]);
+    if (id !== loadId) return;
+    const tides = [...found.flat(), model], tide = pickTide(tides);
+    S.d = {off, pts: tide.pts, step: tide === model ? step : 10 * M, d0, ex: tide.ex, ev: a.ev, tz: j.timezone_abbreviation || '', tides, tide, buoy, rec: null};
     S.d.per = periods(a.ev);
     const o = j.hourly, wh = w && w.hourly, at = new Map(), g = (k, i) => wh && i != null ? wh[k][i] : null;
     if (wh) wh.time.forEach((s, i) => at.set(parseLocal(s) - w.utc_offset_seconds * 1000, i));
@@ -1210,12 +1700,15 @@ async function load(loc, keepDay) {
         wh: o.wind_wave_height[i], wd: o.wind_wave_direction[i], wp: o.wind_wave_period[i], wt0: o.sea_surface_temperature[i],
         at: g('temperature_2m', k), ws: g('wind_speed_10m', k), wdir: g('wind_direction_10m', k), wg: g('wind_gusts_10m', k)};
     });
-    const hs = pts.map(p => p[1]);
+    S.d.windOk = S.d.windOk || !!ww;
+    S.d.temps = combine(S.d.sea, mw, ww, buoy, sat);
+    const hs = tide.pts.filter(p => p[0] >= d0 && p[0] <= d0 + 7 * D).map(p => p[1]);
     S.d.lo = Math.min(...hs); S.d.hi = Math.max(...hs);
     if (S.d.tz) $('pcoord').textContent += `, times in ${S.d.tz}`;
     prepSurf();
     if (!keepDay) { S.day = 0; S.hour = null; }
     render();
+    fishRecords(loc).catch(() => 'fail').then(x => { if (id === loadId && S.d) { S.d.rec = x; renderFish(dayInfo(S.day)); } });
     const n = new Date();
     $('updated').textContent = `Updated ${p2(n.getHours())}:${p2(n.getMinutes())}`;
   } catch (e) {
@@ -1223,7 +1716,7 @@ async function load(loc, keepDay) {
     S.d = null; $('sbody').hidden = true; $('smsg').hidden = false;
     $('smsg').textContent = e.message === 'nodata' ? 'No surf data for this spot. Pick a place right on the coast.' : 'Surf data didn’t load. Check your internet connection, then press Refresh.';
     showMsg(e.message === 'nodata' ? 'No tide data for this spot. Pick a place right on the coast.' : 'Tide data didn’t load. Check your internet connection, then press Refresh.');
-    for (const id of ['days','table','tstat','list','fish','hours','rating','best','moon']) $(id).innerHTML = '';
+    $('fnote').hidden = $('more').hidden = true; for (const id of ['tused','tagree','tsrc','days','table','tstat','list','fish','hours','rating','best','moon']) $(id).innerHTML = '';
     $('rlabel').textContent = '';
   } finally {
     if (id !== loadId) return;
@@ -1273,7 +1766,8 @@ function renderTides() {
   const ex = (e, w) => `<div class="card"><div class="k">${S.day === 0 ? 'Next' : 'First'} ${w} tide</div><div class="big">${e ? hm(e.t) : '—'}</div><div>${e ? m2(e.h) : ''}</div></div>`;
   $('tstat').innerHTML = first + ex(nh, 'high') + ex(nl, 'low');
   $('chh').textContent = 'Tide chart, ' + dayTitle(di).replace(/^(Today|Tomorrow)/, w => w.toLowerCase());
-  draw();
+  draw(); renderTideSources();
+  $('tnote').textContent = S.d.tide.low ? 'Heights are measured from about the lowest tide of the year, like printed tide tables.' : 'Heights are measured from average sea level, so a low tide can be below zero.';
   $('table').innerHTML = [0,1,2,3,4,5,6].map(i => {
     const d = dayInfo(i), l = dayLabel(i, d.s);
     return `<div class="tt ${i === S.day ? 'sel' : ''}"><div class="dn">${esc(l.word)}<small>${esc(l.d)}</small></div><div class="ex">${d.ex.map(e => `<span class="${e.hi ? 'h' : 'l'}"><b>${e.hi ? 'High' : 'Low'}</b>${hm(e.t)} <em>${m2(e.h)}</em></span>`).join('') || '<span>No clear turns</span>'}</div></div>`;
@@ -1376,28 +1870,7 @@ function renderBite() {
     const dl = L(p.s).getUTCDate() !== L(di.s).getUTCDate() ? ', starts the evening before' : L(p.e - 1).getUTCDate() !== L(di.s).getUTCDate() ? ', runs past midnight' : '';
     return `<div class="per ${p.e < now ? 'past' : ''}"><div class="t">${hm(p.s)}–${hm(p.e)}</div><div><span class="tag ${p.maj ? 'maj' : ''}">${p.maj ? 'Major' : 'Minor'}</span> ${esc(p.what)}${esc(dl)}<div class="d">${p.dawn ? `Falls ${p.dawn}, extra boost. ` : ''}${cap(tideState(p.c))}${p.e < now ? '. Over' : ''}</div></div><div class="meter" role="img" aria-label="Strength ${Math.round(p.str * 100)}%"><i style="width:${Math.round(p.str * 100)}%"></i></div></div>`;
   }).join('') : '<p>No feeding periods on this day.</p>';
-  // fish
-  const rk = regionOf(S.loc.lat, S.loc.lon), reg = REGIONS[rk];
-  $('fh').textContent = `Fish near ${S.loc.name}`;
-  $('freg').textContent = reg.name;
-  $('fnote').hidden = !reg.general;
-  $('fnote').textContent = reg.general ? 'There is no species list for this coast yet, so these are common fish groups found on many coasts.' : '';
-  const list = reg.fish.map((f, i) => ({f, i, ins: f.m.includes(di.month)})).sort((a, b) => b.ins - a.ins);
-  $('fish').innerHTML = list.map(({f, i, ins}) => {
-    const bp = bestFor(f, di);
-    const tagList = arr => arr.map(x => `<span>${esc(x)}</span>`).join('');
-    return `<article class="card fish">
-      ${photoHtml(f, rk, i)}
-      <div class="nm"><div><h3>${esc(f.n)}</h3><div class="sci">${esc(f.sci)}</div></div><span class="season ${ins ? 'in' : 'out'}">${ins ? 'In season' : 'Out of season'}</span></div>
-      ${bp && ins ? `<div class="when"><span>Best ${S.day === 0 ? 'today' : 'this day'}</span><b>${hm(bp.s)}–${hm(bp.e)}</b></div>` : ''}
-      <div class="prefs"><span>Bites best: <b>${LIGHT[f.li]}</b></span><span><b>${TIDE[f.ti]}</b></span></div>
-      <div><div class="lbl">Where</div>${esc(f.wh)}</div>
-      ${f.bait.length ? `<div><div class="lbl">Bait</div><div class="tags">${tagList(f.bait)}</div></div>` : ''}
-      ${f.lure.length ? `<div><div class="lbl">Lures and rigs</div><div class="tags">${tagList(f.lure)}</div></div>` : ''}
-      <div><div class="lbl">Tips</div><ul>${f.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>
-      <div><div class="lbl">Season</div><div class="months">${MO.map((mn, k) => `<span class="${f.m.includes(k + 1) ? 'on' : ''} ${k + 1 === di.month ? 'cur' : ''}" title="${mn}">${mn[0]}</span>`).join('')}</div></div>
-    </article>`;
-  }).join('');
+  renderFish(di);
 }
 
 /* ---------- tabs ---------- */
@@ -1492,11 +1965,16 @@ $('hour').addEventListener('input', e => setHour(+e.target.value));
 const pickBar = e => { const g = $('ssvg')._g; if (g) setHour(Math.max(0, Math.min(23, Math.floor((e.clientX - $('ssvg').getBoundingClientRect().left - g.pl) / g.cw)))); };
 $('ssvg').addEventListener('pointerdown', pickBar);
 $('ssvg').addEventListener('pointermove', e => { if (e.buttons) pickBar(e); });
-$('facing').addEventListener('change', e => {
-  const f = store.get('tb.face', {}); if (e.target.value === 'auto') delete f[key(S.loc)]; else f[key(S.loc)] = +e.target.value;
-  store.set('tb.face', f); prepSurf(); renderDays(); renderSurf();
-});
-document.querySelector('.seg').addEventListener('click', e => {
+const setFace = v => {
+  const f = store.get('tb.face', {}); if (v == null) delete f[key(S.loc)]; else f[key(S.loc)] = v;
+  $('dpick').hidden = true; store.set('tb.face', f); prepSurf(); renderDays(); renderSurf(); $('dchange').focus({preventScroll: true});
+};
+$('facing').addEventListener('change', e => setFace(+e.target.value));
+$('dauto').addEventListener('click', () => setFace(null));
+$('dchange').addEventListener('click', () => { $('dpick').hidden = false; $('dchange').hidden = true; $('facing').focus(); });
+$('from').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.boat = b.dataset.f === 'boat'; store.set('tb.boat', S.boat); if (S.d) renderFish(dayInfo(S.day)); });
+$('more').addEventListener('click', () => { S.allFish = !S.allFish; renderFish(dayInfo(S.day)); });
+document.querySelector('.windy .seg').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   overlay = b.dataset.o; for (const x of b.parentNode.children) x.setAttribute('aria-pressed', x === b);
   showWindy();
