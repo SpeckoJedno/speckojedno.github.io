@@ -243,6 +243,7 @@ details.card p{margin:10px 0 0;max-width:70ch}
 .odds .meter{grid-column:1/-1;width:100%;height:10px;border-radius:5px}
 .why{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:14px;color:var(--mute)}.why .season{margin:0}
 .fish summary{cursor:pointer;font-weight:700;min-height:32px;padding-top:4px}.fmore{display:grid;gap:12px;padding-top:10px}
+.calm .hero,.calm .surfchart,.calm #sbody>.two,.calm #sbody>.note{display:none}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -290,7 +291,7 @@ details.card p{margin:10px 0 0;max-width:70ch}
         </div>
         <div class="card">
           <h2>How sure is this?</h2>
-          <p class="k" style="margin:6px 0 4px">We compare several forecasts and use the most believable numbers, for the hour you picked above.</p>
+          <p class="k" id="cnote" style="margin:6px 0 4px"></p>
           <div id="checks"></div>
         </div>
         <div class="card windy">
@@ -594,6 +595,8 @@ Coral trout|Plectropomus leopardus|deep|4|32|A|day|moving|Coral reefs and drop-o
 Barramundi|Lates calcarifer|deep|14|26|S9-4|dd|falling|Tropical creeks, river mouths and mangroves|Live mullet, Live prawn|Shallow minnow, Soft plastic|Fish creek mouths and drains as the water runs off the flats.
 Queenfish|Scomberoides commersonnianus|long|18|32|A|dd|moving|River mouths, headlands and flats|Live small fish|Popper, Metal slug|Work surface lures fast where the current pushes bait together.
 Blue threadfin|Eleutheronema tetradactylum|long|24|28|A|dd|rising|Muddy beaches and creek mouths|Prawns, Yabbies|Soft plastic, Vibration lure|Fish shallow, coloured water on the rising tide.
+King threadfin|Polydactylus macrochir|long|12|24|A|dd|moving|Muddy rivers, bridge pylons, wharves and creek mouths|Live prawn, Live mullet|Soft vibe, Soft plastic|Fish close to pylons and drop-offs as the tide starts to run in. Bites can be slow, so stay patient.
+Blue catfish|Neoarius graeffei|long|42|42|A|night|any|Muddy rivers and estuaries|Prawns, Fish strip, Worms|None|Fish the bottom of deep bends. Watch the sharp spines on the fins, which can give a painful sting.
 Barred javelin|Pomadasys kaakan|deep|22|36|A|night|moving|Estuaries, channels and muddy bottom|Prawns, Yabbies, Squid|Soft plastic|Fish the deeper holes and channel edges, best at night.
 Trumpeter whiting|Sillago maculata|long|28|55|A|day|moving|Muddy bays and channels|Worms, Prawn pieces, Squid|None|Drift until you find a school, then stay with it. Use small hooks.
 Yellowfin whiting|Sillago schomburgkii|long|48|38|S10-4|day|rising|Shallow beaches and sand flats|Worms, Prawns|Small surface popper|Fish very shallow water on the rising tide, and move quietly.
@@ -675,7 +678,7 @@ const EXTRA = MORE.trim().split('\n').map(x => x.split('|')).map(([n, sci, sh, a
 // the same two chances for the fish in the regional lists above
 const CHANCE = {'Dicentrarchus labrax':[22,26],'Scomber scombrus':[45,62],'Gadus morhua':[18,45],'Belone belone':[35,30],'Pomatomus saltatrix':[44,36],'Lichia amia':[12,14],'Seriola lalandi':[6,26],'Pollachius pollachius':[30,50],'Pleuronectes platessa':[28,42],'Labrus bergylta':[40,40],'Raja clavata':[22,36],'Salmo trutta':[18,14],'Platichthys flesus':[40,36],'Esox lucius':[20,26],'Perca fluviatilis':[35,42],'Clupea harengus':[45,55],'Sparus aurata':[28,28],'Chelon labrosus':[18,10],'Diplodus sargus':[45,38],'Morone saxatilis':[24,36],'Paralichthys dentatus':[26,45],'Centropristis striata':[14,58],'Tautoga onitis':[20,42],'Stenotomus chrysops':[40,62],'Sciaenops ocellatus':[26,38],'Cynoscion nebulosus':[30,46],'Centropomus undecimalis':[18,28],'Archosargus probatocephalus':[28,38],'Megalops atlanticus':[6,16],'Trachinotus carolinus':[26,20],'Paralabrax clathratus':[18,52],'Paralichthys californicus':[14,26],'Amphistichus argenteus':[48,8],'Ophiodon elongatus':[10,42],'Oncorhynchus tshawytscha':[8,26],'Chrysophrys auratus':[14,42],'Platycephalus fuscus':[36,48],'Acanthopagrus australis':[58,52],'Arripis trutta':[34,40],'Sillaginodes punctatus':[22,52],'Argyrosomus japonicus':[14,18],'Dichistius capensis':[16,3],'Lithognathus lithognathus':[14,8],'Diplodus capensis':[48,22]};
 // iNaturalist species numbers
-const TAXA = {"Acanthocybium solandri":47257,"Acanthopagrus australis":132533,"Acanthopagrus butcheri":311415,"Acanthopagrus schlegelii":354333,"Albula vulpes":63718,"Amphistichus argenteus":117551,"Archosargus probatocephalus":49750,"Argyrosomus japonicus":203918,"Argyrosomus regius":118679,"Arripis georgianus":1316660,"Arripis trutta":85295,"Atractoscion nobilis":94840,"Belone belone":118597,"Caranx hippos":47230,"Caranx ignobilis":153280,"Caranx melampygus":123690,"Caranx sexfasciatus":47228,"Centropomus parallelus":179643,"Centropomus undecimalis":49437,"Centropristis striata":83439,"Chelidonichthys kumu":97336,"Chelon labrosus":97345,"Choerodon venustus":97669,"Chrysophrys auratus":530886,"Cilus gilberti":97817,"Clupea harengus":97990,"Conger conger":118589,"Coryphaena hippurus":98531,"Cynoscion nebulosus":179620,"Cynoscion regalis":154500,"Dentex dentex":118654,"Dicentrarchus labrax":99269,"Dichistius capensis":613786,"Diplodus capensis":118668,"Diplodus sargus":118669,"Diplodus vulgaris":118667,"Eleutheronema tetradactylum":333753,"Epinephelus coioides":100089,"Esox lucius":55387,"Euthynnus affinis":120615,"Euthynnus alletteratus":120614,"Gadus morhua":63740,"Girella elevata":493100,"Girella punctata":361255,"Girella tricuspidata":322005,"Glaucosoma hebraicum":513493,"Glaucosoma scapulare":518695,"Gnathanodon speciosus":194896,"Hexagrammos decagrammus":68596,"Hippoglossus stenolepis":53701,"Katsuwonus pelamis":56943,"Labrus bergylta":103911,"Lateolabrax japonicus":194678,"Lates calcarifer":47353,"Leiostomus xanthurus":179563,"Lethrinus laticaudis":132387,"Lethrinus nebulosus":132389,"Lichia amia":118709,"Limanda limanda":61387,"Lithognathus lithognathus":104749,"Lutjanus argentimaculatus":125802,"Lutjanus campechanus":124316,"Lutjanus griseus":49509,"Lutjanus russellii":84539,"Lutjanus sebae":132380,"Megalops atlanticus":51402,"Menticirrhus americanus":179545,"Menticirrhus undulatus":105579,"Merlangius merlangus":430553,"Micropogonias furnieri":317477,"Micropogonias undulatus":146600,"Morone saxatilis":51392,"Mustelus asterias":106253,"Nemadactylus macropterus":85296,"Nematistius pectoralis":194888,"Ocyurus chrysurus":47292,"Oncorhynchus gorbuscha":107570,"Oncorhynchus kisutch":53692,"Oncorhynchus tshawytscha":54191,"Ophiodon elongatus":52539,"Pachymetopon blochii":446325,"Pachymetopon grande":446326,"Pagrus major":132534,"Paralabrax clathratus":108547,"Paralabrax nebulifer":108552,"Paralichthys californicus":108561,"Paralichthys dentatus":53744,"Paralichthys lethostigma":108562,"Paralichthys olivaceus":361763,"Parapercis colias":85288,"Perca fluviatilis":109062,"Platichthys flesus":109631,"Platichthys stellatus":83170,"Platycephalus bassensis":516146,"Platycephalus caeruleopunctatus":353495,"Platycephalus fuscus":68629,"Plectropomus leopardus":109743,"Pleuronectes platessa":47523,"Pogonias cromis":57814,"Pollachius pollachius":332553,"Pollachius virens":228496,"Pomadasys commersonnii":615160,"Pomadasys kaakan":368081,"Pomatomus saltatrix":50984,"Pseudocaranx georgianus":512028,"Rachycentron canadum":131491,"Raja clavata":48397,"Rhabdosargus sarba":245763,"Salmo trutta":47518,"Sarda sarda":56940,"Sarpa salpa":118663,"Sciaenops ocellatus":128750,"Scomber colias":69841,"Scomber japonicus":69840,"Scomber scombrus":118678,"Scomberoides commersonnianus":127132,"Scomberomorus cavalla":154499,"Scomberomorus commerson":132369,"Scomberomorus maculatus":179471,"Scomberomorus munroi":188366,"Scomberomorus queenslandicus":112337,"Scomberomorus sierra":188370,"Scorpaenichthys marmoratus":47638,"Sebastes melanops":47760,"Seriola dumerili":51549,"Seriola hippos":488322,"Seriola lalandi":51550,"Seriola quinqueradiata":194667,"Serranus cabrilla":118675,"Sillaginodes punctatus":321999,"Sillago ciliata":353508,"Sillago maculata":520510,"Sillago schomburgkii":530855,"Sparus aurata":1494783,"Sphyraena barracuda":47251,"Spondyliosoma cantharus":118655,"Stenotomus chrysops":56043,"Tautoga onitis":52547,"Thunnus albacares":69675,"Thunnus tonggol":188561,"Thyrsites atun":47258,"Trachinotus carolinus":179446,"Trachinotus coppingeri":520894,"Trachinotus falcatus":179445,"Trachurus japonicus":194666,"Trachurus trachurus":118695,"Zeus faber":118622,"Diplodus cadenati":624069};
+const TAXA = {"Polydactylus macrochir":54190,"Neoarius graeffei":337763,"Acanthocybium solandri":47257,"Acanthopagrus australis":132533,"Acanthopagrus butcheri":311415,"Acanthopagrus schlegelii":354333,"Albula vulpes":63718,"Amphistichus argenteus":117551,"Archosargus probatocephalus":49750,"Argyrosomus japonicus":203918,"Argyrosomus regius":118679,"Arripis georgianus":1316660,"Arripis trutta":85295,"Atractoscion nobilis":94840,"Belone belone":118597,"Caranx hippos":47230,"Caranx ignobilis":153280,"Caranx melampygus":123690,"Caranx sexfasciatus":47228,"Centropomus parallelus":179643,"Centropomus undecimalis":49437,"Centropristis striata":83439,"Chelidonichthys kumu":97336,"Chelon labrosus":97345,"Choerodon venustus":97669,"Chrysophrys auratus":530886,"Cilus gilberti":97817,"Clupea harengus":97990,"Conger conger":118589,"Coryphaena hippurus":98531,"Cynoscion nebulosus":179620,"Cynoscion regalis":154500,"Dentex dentex":118654,"Dicentrarchus labrax":99269,"Dichistius capensis":613786,"Diplodus capensis":118668,"Diplodus sargus":118669,"Diplodus vulgaris":118667,"Eleutheronema tetradactylum":333753,"Epinephelus coioides":100089,"Esox lucius":55387,"Euthynnus affinis":120615,"Euthynnus alletteratus":120614,"Gadus morhua":63740,"Girella elevata":493100,"Girella punctata":361255,"Girella tricuspidata":322005,"Glaucosoma hebraicum":513493,"Glaucosoma scapulare":518695,"Gnathanodon speciosus":194896,"Hexagrammos decagrammus":68596,"Hippoglossus stenolepis":53701,"Katsuwonus pelamis":56943,"Labrus bergylta":103911,"Lateolabrax japonicus":194678,"Lates calcarifer":47353,"Leiostomus xanthurus":179563,"Lethrinus laticaudis":132387,"Lethrinus nebulosus":132389,"Lichia amia":118709,"Limanda limanda":61387,"Lithognathus lithognathus":104749,"Lutjanus argentimaculatus":125802,"Lutjanus campechanus":124316,"Lutjanus griseus":49509,"Lutjanus russellii":84539,"Lutjanus sebae":132380,"Megalops atlanticus":51402,"Menticirrhus americanus":179545,"Menticirrhus undulatus":105579,"Merlangius merlangus":430553,"Micropogonias furnieri":317477,"Micropogonias undulatus":146600,"Morone saxatilis":51392,"Mustelus asterias":106253,"Nemadactylus macropterus":85296,"Nematistius pectoralis":194888,"Ocyurus chrysurus":47292,"Oncorhynchus gorbuscha":107570,"Oncorhynchus kisutch":53692,"Oncorhynchus tshawytscha":54191,"Ophiodon elongatus":52539,"Pachymetopon blochii":446325,"Pachymetopon grande":446326,"Pagrus major":132534,"Paralabrax clathratus":108547,"Paralabrax nebulifer":108552,"Paralichthys californicus":108561,"Paralichthys dentatus":53744,"Paralichthys lethostigma":108562,"Paralichthys olivaceus":361763,"Parapercis colias":85288,"Perca fluviatilis":109062,"Platichthys flesus":109631,"Platichthys stellatus":83170,"Platycephalus bassensis":516146,"Platycephalus caeruleopunctatus":353495,"Platycephalus fuscus":68629,"Plectropomus leopardus":109743,"Pleuronectes platessa":47523,"Pogonias cromis":57814,"Pollachius pollachius":332553,"Pollachius virens":228496,"Pomadasys commersonnii":615160,"Pomadasys kaakan":368081,"Pomatomus saltatrix":50984,"Pseudocaranx georgianus":512028,"Rachycentron canadum":131491,"Raja clavata":48397,"Rhabdosargus sarba":245763,"Salmo trutta":47518,"Sarda sarda":56940,"Sarpa salpa":118663,"Sciaenops ocellatus":128750,"Scomber colias":69841,"Scomber japonicus":69840,"Scomber scombrus":118678,"Scomberoides commersonnianus":127132,"Scomberomorus cavalla":154499,"Scomberomorus commerson":132369,"Scomberomorus maculatus":179471,"Scomberomorus munroi":188366,"Scomberomorus queenslandicus":112337,"Scomberomorus sierra":188370,"Scorpaenichthys marmoratus":47638,"Sebastes melanops":47760,"Seriola dumerili":51549,"Seriola hippos":488322,"Seriola lalandi":51550,"Seriola quinqueradiata":194667,"Serranus cabrilla":118675,"Sillaginodes punctatus":321999,"Sillago ciliata":353508,"Sillago maculata":520510,"Sillago schomburgkii":530855,"Sparus aurata":1494783,"Sphyraena barracuda":47251,"Spondyliosoma cantharus":118655,"Stenotomus chrysops":56043,"Tautoga onitis":52547,"Thunnus albacares":69675,"Thunnus tonggol":188561,"Thyrsites atun":47258,"Trachinotus carolinus":179446,"Trachinotus coppingeri":520894,"Trachinotus falcatus":179445,"Trachurus japonicus":194666,"Trachurus trachurus":118695,"Zeus faber":118622,"Diplodus cadenati":624069};
 // other latin names the two record databases use for the same fish
 const ALIAS = {'Diplodus cadenati':'Diplodus sargus', 'Pagrus auratus':'Chrysophrys auratus', 'Arripis georgiana':'Arripis georgianus'};
 // freshwater fish that only count where the sea is brackish or they run to sea
@@ -690,6 +693,7 @@ const inSEQ = l => l.lat > -29.1 && l.lat < -25.9 && l.lon > 152.7 && l.lon < 15
 
 /* Fish photos from Wikimedia Commons and iNaturalist (x), saved small in the fish folder. a author, l licence, u source page, bg letterbox colour for drawings and tall photos. */
 const PHOTOS = {
+  "Neoarius graeffei": {"f":"fish/neoarius-graeffei.jpg","a":"Richard Shirky","l":"CC BY","u":"https://www.inaturalist.org/photos/347915153","x":1,"bg":"n"},
   "Scomberomorus cavalla": {"f":"fish/scomberomorus-cavalla.jpg","a":"James-LaFontaine","l":"CC BY","u":"https://www.inaturalist.org/photos/586137079","x":1,"bg":"n"},
   "Sarda sarda": {"f":"fish/sarda-sarda.jpg","a":"Tony Gilbert","l":"CC BY-SA","u":"https://www.inaturalist.org/photos/579904087","x":1},
   "Scomber japonicus": {"f":"fish/scomber-japonicus.jpg","a":"no rights reserved","l":"CC0","u":"https://www.inaturalist.org/photos/382789264","x":1},
@@ -1177,6 +1181,21 @@ const BREAKS = [ // name, area, lat, lon, way the beach faces (checked on satell
   ["Shelly Beach (Ballina)", "Ballina, New South Wales", -28.863, 153.595, 120, 0, "nsw/ballina/shelly-beach-surf-cam-live/", "shellys"],
   ["Lighthouse Beach (Ballina)", "Ballina, New South Wales", -28.869, 153.5917, 113, 0, "nsw/ballina/shelly-beach-surf-cam-live/", "north wall"]
 ].map(([name, sub, lat, lon, face, sw, cam, alt]) => ({name, sub, lat, lon, face, sw, cam, alt}));
+// River and port places: no surf, so the first tab shows wind. fish: chance from shore, from a boat, how sure we are it lives here, where to look
+const CALM = [
+  {name: 'Brisbane River (city)', sub: 'Brisbane, Queensland', lat: -27.4735, lon: 153.0315, km: 8, rec: 10, alt: 'port office south bank new farm kangaroo point hamilton', fish: {
+    'Acanthopagrus australis': [45, 40, .97, 'Rock walls, pontoons, bridges and creek mouths'], 'Neoarius graeffei': [45, 45, .97], 'Platycephalus fuscus': [26, 36, .9, 'Muddy edges, creek mouths and drop-offs'],
+    'Polydactylus macrochir': [12, 24, .92, 'Bridge pylons, lit wharves and deep bends'], 'Argyrosomus japonicus': [13, 20, .9, 'Deep holes, bridges and wharves'], 'Pomadasys kaakan': [14, 20, .85, 'Deep bends and channel edges'],
+    'Lutjanus argentimaculatus': [8, 13, .8, 'Pontoons, pylons and rock bars'], 'Lutjanus russellii': [12, 15, .75, 'Rock walls and pylons'], 'Epinephelus coioides': [8, 12, .75, 'Rock walls and pylons'],
+    'Pomatomus saltatrix': [10, 14, .6, 'Lower river, chasing small bait fish'], 'Caranx sexfasciatus': [6, 9, .6, 'Around lights and bridges at night'], 'Eleutheronema tetradactylum': [4, 6, .5, 'Muddy edges']}},
+  {name: 'Port of Brisbane', sub: 'Brisbane River mouth, Queensland', lat: -27.3835, lon: 153.1725, km: 4.5, rec: 10, alt: 'port brisbane river port fisherman islands brisbane bar', fish: {
+    'Acanthopagrus australis': [48, 46, .97, 'Rock walls and wharf edges'], 'Platycephalus fuscus': [34, 44, .95, 'Sand and mud edges near the river mouth'], 'Sillago ciliata': [30, 34, .9, 'Sandbanks near the river mouth'],
+    'Sillago maculata': [24, 46, .8, 'Muddy and sandy bottom in the bay'], 'Rhabdosargus sarba': [24, 24, .85, 'Rock walls'], 'Neoarius graeffei': [32, 32, .85],
+    'Polydactylus macrochir': [12, 28, .92, 'River mouth, wharves and beacons'], 'Argyrosomus japonicus': [14, 24, .92, 'Deep water beside rock walls and wharves'], 'Chrysophrys auratus': [8, 28, .92, 'Deep water around the port and rock walls'],
+    'Pomatomus saltatrix': [26, 28, .9, 'River mouth and rock walls'], 'Pomadasys kaakan': [16, 26, .9, 'Channel edges'], 'Lutjanus argentimaculatus': [8, 14, .8, 'Rock walls and wharves'], 'Lutjanus russellii': [16, 22, .85, 'Rock walls'],
+    'Epinephelus coioides': [10, 16, .8, 'Rock walls and wharves'], 'Scomberomorus queenslandicus': [5, 28, .75, 'Beacons and channel edges in the bay'], 'Caranx sexfasciatus': [8, 12, .7, 'Rock walls and lights at night'], 'Eleutheronema tetradactylum': [5, 8, .6, 'Muddy edges near the river mouth']}}
+];
+const calmAt = l => l && CALM.find(c => kmTo(c, l) < c.km);
 const spotAt = l => BREAKS.find(s => key(s) === key(l));
 const kmTo = (a, b) => Math.hypot((a.lat - b.lat) * 111.3, (a.lon - b.lon) * 111.3 * Math.cos(a.lat * RAD));
 const nearSpot = (l, km, ok = () => true) => BREAKS.filter(x => ok(x) && kmTo(x, l) < km).sort((a, b) => kmTo(a, l) - kmTo(b, l))[0];
@@ -1195,8 +1214,8 @@ function toSafari(url) {
 }
 const plain = s => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 function findSpots(q) {
-  const w = plain(q).split(' '), rank = s => plain(s.name).startsWith(plain(q)) ? 0 : w.every(x => plain(s.name).includes(x)) ? 1 : 2;
-  return BREAKS.filter(s => { const all = plain(s.name + ' ' + s.alt + ' ' + s.sub); return w.every(x => all.includes(x)); }).sort((a, b) => rank(a) - rank(b)).slice(0, 6);
+  const w = plain(q).split(' '), rank = s => plain(s.name).startsWith(plain(q)) || s.fish && plain(s.alt).startsWith(plain(q)) ? 0 : w.every(x => plain(s.name).includes(x)) ? 1 : 2;
+  return [...CALM, ...BREAKS].filter(s => { const all = plain(s.name + ' ' + s.alt + ' ' + s.sub); return w.every(x => all.includes(x)); }).sort((a, b) => rank(a) - rank(b)).slice(0, 6);
 }
 
 /* ---------- beach direction from the coastline (GSHHG shoreline, land always on the left) ---------- */
@@ -1298,14 +1317,15 @@ function surfDay(i) {
 function pickHour() {
   if (S.hour != null) return S.hour;
   if (S.day === 0) return Math.floor((Date.now() - S.d.d0) / H);
+  if (calmAt(S.loc)) return 9;
   const b = surfDay(S.day).best; return b ? L(b.t).getUTCHours() : 12;
 }
 function prepSurf() { S.d.face = facing(); S.d.surf = S.d.sea.map(surfAt); }
 function renderSurf() {
   if (!S.d) return;
-  const has = S.d.sea.some(h => h.sh != null || h.wh != null);
-  $('sbody').hidden = !has; $('smsg').hidden = has && S.d.windOk;
-  $('smsg').textContent = !has ? 'No wave forecast for this spot. Pick a place on the open coast.' : 'Wind didn’t load, so ratings only use the swell. Press Refresh to try again.';
+  const calm = calmAt(S.loc), has = !!calm || S.d.sea.some(h => h.sh != null || h.wh != null);
+  $('sbody').hidden = !has; $('smsg').hidden = has && S.d.windOk && !calm;
+  $('smsg').textContent = calm ? (S.d.windOk ? 'There is no surf here, so this page shows the wind, the tide and the map.' : 'Wind didn’t load. Press Refresh to try again.') : !has ? 'No wave forecast for this spot. Pick a place on the open coast.' : 'Wind didn’t load, so ratings only use the swell. Press Refresh to try again.';
   if (!has) return;
   const day = surfDay(S.day), hr = Math.max(0, Math.min(23, pickHour()));
   const h = day.hrs.find(x => L(x.t).getUTCHours() === hr) || day.hrs[0];
@@ -1320,9 +1340,20 @@ function renderSurf() {
   $('facts').innerHTML =
     c('Surf height', span(h.size), `Open sea waves ${h.H != null ? len(h.H) : 'unknown'}`) +
     c('Swell', h.sh != null ? len(h.sh) : '—', h.sh != null ? `${arrow(h.sd)}${Math.round(h.sp)} seconds, from ${comp(h.sd)}` : '') +
-    c('Wind', h.ws != null ? wspd(h.ws) : '—', h.ws != null ? `${arrow(h.wdir)}${h.wt}, from ${comp(h.wdir)}<br>Gusts ${wspd(h.wg)}` : 'Not available') +
+    c('Wind', h.ws != null ? wspd(h.ws) : '—', h.ws != null ? `${arrow(h.wdir)}${h.wt}, from ${comp(h.wdir)}${h.wg != null ? '<br>Gusts ' + wspd(h.wg) : ''}` : 'Not available') +
     c('Tide', up ? 'Rising' : 'Falling', nx ? `${nx.hi ? 'High' : 'Low'} at ${hm(nx.t)}` : '') +
     c('Water', h.wt0 != null ? Math.round(S.ft ? h.wt0 * 1.8 + 32 : h.wt0) + '°' : '—', (h.wt0 != null ? wetsuit(h.wt0) : '') + (h.at != null ? `<br>Air ${Math.round(S.ft ? h.at * 1.8 + 32 : h.at)}°` : ''));
+  $('cnote').textContent = calm ? `We compare several forecasts and use the most believable numbers. These are for ${live ? 'now' : hm(h.t)}.` : 'We compare several forecasts and use the most believable numbers, for the hour you picked above.';
+  if (calm) {
+    $('facts').innerHTML =
+      c('Wind', h.ws != null ? wspd(h.ws) : '—', h.ws != null ? `${arrow(h.wdir)}${at}, from ${comp(h.wdir)}${h.wg != null ? '<br>Gusts ' + wspd(h.wg) : ''}` : 'Not available') +
+      c('Tide', up ? 'Rising' : 'Falling', nx ? `${nx.hi ? 'High' : 'Low'} at ${hm(nx.t)}` : '') +
+      (h.H != null ? c('Waves', len(h.H), 'Out in the bay') : '') +
+      (h.at != null ? c('Air', Math.round(S.ft ? h.at * 1.8 + 32 : h.at) + '°', '') : '') +
+      (h.wt0 != null ? c('Water', Math.round(S.ft ? h.wt0 * 1.8 + 32 : h.wt0) + '°', 'Out in the bay') : '');
+    renderChecks(h); if (S.tab === 'surf') showWindy();
+    return;
+  }
   $('shh').textContent = 'Hour by hour, ' + dayTitle(dayInfo(S.day)).replace(/^(Today|Tomorrow)/, w => w.toLowerCase());
   $('sbest').innerHTML = day.best && day.best.q ? `Best in daylight: <b>${hm(day.best.t)}–${hm(day.best.t + 2 * H)}</b>, ${QN[day.best.q].toLowerCase()}` : day.best ? 'No rideable waves in daylight' : 'No daylight left today';
   const row = (n, a, T, d) => a == null || a < 0.05 ? '' : `<div class="sw"><b>${n}</b><span>${len(a)}</span><span>${Math.round(T)} s</span><span class="dir">${arrow(d)}<span>${cap(comp(d))}</span></span></div>`;
@@ -1331,8 +1362,9 @@ function renderSurf() {
   if (S.tab === 'surf') showWindy();
 }
 let overlay = 'waves';
+const setOverlay = o => { overlay = o; for (const x of document.querySelector('.windy .seg').children) x.setAttribute('aria-pressed', x.dataset.o === o); };
 function showWindy() {
-  const {lat, lon} = S.loc, u = `https://embed.windy.com/embed2.html?lat=${lat}&lon=${lon}&detailLat=${lat}&detailLon=${lon}&zoom=8&level=surface&overlay=${overlay}&product=${overlay === 'waves' ? 'ecmwfWaves' : 'ecmwf'}&menu=&message=true&marker=true&calendar=now&type=map&location=coordinates&detail=true&metricWind=${S.ft ? 'mph' : 'm%2Fs'}&metricTemp=${S.ft ? '%C2%B0F' : '%C2%B0C'}&metricRain=${S.ft ? 'in' : 'mm'}&radarRange=-1`;
+  const {lat, lon} = S.loc, u = `https://embed.windy.com/embed2.html?lat=${lat}&lon=${lon}&detailLat=${lat}&detailLon=${lon}&zoom=${calmAt(S.loc) ? 11 : 8}&level=surface&overlay=${overlay}&product=${overlay === 'waves' ? 'ecmwfWaves' : 'ecmwf'}&menu=&message=true&marker=true&calendar=now&type=map&location=coordinates&detail=true&metricWind=${S.ft ? 'mph' : 'm%2Fs'}&metricTemp=${S.ft ? '%C2%B0F' : '%C2%B0C'}&metricRain=${S.ft ? 'in' : 'mm'}&radarRange=-1`;
   if ($('windy').dataset.u !== u) { $('windy').dataset.u = u; $('windy').src = u; }
 }
 function drawRose(h) {
@@ -1428,8 +1460,8 @@ const DIR = COAST.slice(0, -5), CKAN = 'https://www.data.qld.gov.au/api/3/action
 const getJson = (u, ms = 6000) => fetch(u, {signal: AbortSignal.timeout(ms)}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
 const median = v => { v = [...v].sort((a, b) => a - b); const n = v.length; return n % 2 ? v[n >> 1] : (v[n / 2 - 1] + v[n / 2]) / 2; };
 const ckan = (id, filters, more = '') => getJson(CKAN + id + '&filters=' + encodeURIComponent(JSON.stringify(filters)) + more).then(j => j.result.records);
-// Queensland Government tide tables: name, lat, lon, 1 if it sits up a river or inside a bay, table for each year
-const QTIDE = [["Gold Coast Seaway",-27.935,153.432,0,{2027:"784e567b-e780-490d-acea-919c52bbf274",2026:"94a28942-b589-4c41-849c-619bae60f2ba"}],["Southport",-27.967,153.415,1,{2027:"c96e164a-3b5c-4e6c-bac5-a22ab53ddfad",2026:"6337d808-ff90-4889-9a52-b2c3f77dcccd"}],["Brisbane Bar",-27.367,153.167,1,{2027:"f950544c-f5c1-49d5-b366-af2607c5493c",2026:"6a625dd1-7b8c-4689-92e3-9be4fd777709"}],["Scarborough",-27.193,153.11,1,{2027:"ed238d1b-080e-40e3-b15c-8ee74e854de3",2026:"74d2b81f-2657-42dd-a193-7bc77fdb48b9"}],["Shorncliffe",-27.328,153.086,1,{2027:"5da2f3ec-eff6-4a8f-9324-4b25238350c9",2026:"a897ceff-80fd-40fa-9645-257f283e59b5"}],["Tangalooma Jetty",-27.178,153.37,1,{2027:"42a47de7-1724-4092-adf5-e5921397965c",2026:"9d73ece4-551b-4474-9c4d-e8bd0812542c"}],["Mooloolaba",-26.684,153.119,0,{2027:"3b846b9c-09b2-47f4-b1a8-07a8da59d355",2026:"58920636-0eb3-419f-bc28-68e1d0b88c82"}],["Noosa Head",-26.383,153.1,0,{2027:"46d20b05-c988-41e7-a4c8-c9bbaf777974",2026:"1977d083-3119-41aa-8758-3980f3eb8a3f"}],["Waddy Point K'gari",-24.97,153.35,0,{2027:"0492ad31-e659-41d7-8c76-a95285140730",2026:"e8defc9c-870b-47d8-8467-c40b37c4c448"}],["Tin Can Bay Snapper Creek",-25.905,153.0,1,{2027:"d8965d65-2392-40fc-a561-106390f5c9e9",2026:"949977d3-d128-4cea-9ce2-a832ee44955e"}],["Urangan",-25.293,152.911,1,{2027:"a737e60e-8e17-4687-a1ec-7a459b87d29e",2026:"3998fbdc-4e89-44b7-b544-904e64a12dd8"}],["Burnett Heads",-24.76,152.4,0,{2027:"5e6e51b1-580b-4515-bbc6-1e5e03f6aee6",2026:"64f15daf-b8b3-474a-ae23-ec28a6b2f9b1"}],["South Trees",-23.855,151.313,1,{2027:"4cd5cf90-5aed-4a0e-86a0-503507592ae5",2026:"0669040b-75cb-46b1-9ee6-47c799eab252"}],["Port Alma",-23.583,150.866,1,{2027:"d4b966dc-6c06-4a06-b933-cc99dfefb629",2026:"f84c4c03-ea95-4564-9f8f-757e668967cf"}],["Rosslyn Bay",-23.161,150.79,0,{2027:"4b0dc5be-c232-4461-a6a6-3550da605529",2026:"14d386ed-e2f3-4210-a736-9cf10721e947"}],["Hay Point",-21.276,149.309,0,{2027:"279f3ac9-c987-432e-94cd-15d30b9f9736",2026:"cf26e8ce-36ef-4e23-a16f-01014d9e76bf"}],["Mackay",-21.107,149.227,0,{2027:"72fe64d7-f482-4d40-b055-553b96ed33f3",2026:"2cd8f3ed-7f9c-492f-ba3a-75081fb3bd2b"}],["Shute Harbour",-20.293,148.785,0,{2027:"9a8da85f-2799-4668-b5a8-2953bfdce195",2026:"35c2e31e-b648-4334-bcf9-b44a37c7b9ca"}],["Bowen",-20.022,148.251,0,{2027:"f98f4dd7-4d72-4ccf-bbdc-669e4c4f624b",2026:"d4324ba3-322a-4d7c-b9d2-9b1703f96f76"}],["Abbot Point",-19.86,148.09,0,{2027:"4fb76039-7cbd-47fc-a304-4237eb1d9f60",2026:"47e590ab-8624-4a4c-a32a-a598ff5e1419"}],["Cape Ferguson",-19.277,147.06,0,{2027:"dcbd7018-b504-4878-9ded-59781e33c0ba",2026:"b1f18899-48da-4389-b9b1-8322bcceedc2"}],["Townsville",-19.254,146.835,0,{2027:"0972649c-8afd-4bbd-a1a9-60da1f93f2a5",2026:"af1244df-96c1-426f-9e97-1c815e4922e9"}],["Lucinda",-18.522,146.386,0,{2027:"5d2ee683-51a4-4709-8f3f-7a31a46f9484",2026:"d7dcc457-64de-4782-ad13-06c4ed553e8d"}],["Cardwell",-18.262,146.033,0,{2027:"e753aa9a-de8a-4ac8-97c7-f956a6e5144e",2026:"89739b0f-bd81-47c6-94cb-b90e64f39773"}],["Clump Point",-17.868,146.12,0,{2027:"3b2a8e20-d051-407c-953c-4b6d9cab5c45",2026:"6428d243-f37f-43b6-b542-867dfea6482f"}],["Mourilyan",-17.6,146.124,0,{2027:"39c59e72-8d26-425d-b311-00ef4a70b0d1",2026:"f351433f-60fc-450e-8cbc-b610140ee8ef"}],["Cairns",-16.925,145.78,0,{2027:"5910da5d-d512-4c00-85cd-7874c7355279",2026:"79eddebd-1fb2-45b9-bdbb-56a912f71657"}],["Palm Cove",-16.742,145.673,0,{2027:"3243ab94-429b-42f1-94cb-ff946e1e6c38"}],["Port Douglas",-16.484,145.46,0,{2027:"f79205b7-bb7f-49bb-872d-615cdc45d0b8",2026:"02504931-484f-4d44-9345-9f8553a772b6"}],["Cooktown",-15.46,145.248,0,{2027:"8bbde58f-2200-4375-906d-b5e27a70e51d",2026:"f1672073-ec1a-452a-b2a6-d32779efcaa8"}],["Cape Flattery",-14.965,145.31,0,{2027:"bebf96c3-66b1-4301-b7f0-9ea33e6151c4",2026:"d6dcebf9-4eaf-4529-82fd-17a3a5225459"}],["Lizard Island",-14.665,145.45,0,{2027:"98e5d171-7e4e-4edb-ae5f-a1746dd57384",2026:"6a76b241-c0e5-43e5-a8ec-32760df160d2"}],["Thursday Island",-10.587,142.222,1,{2027:"e2d12cb6-7baa-48db-a5bd-4480293be25c",2026:"ccee5ff2-f48d-43e3-8783-4c9719206fd3"}],["Weipa",-12.67,141.863,1,{2027:"8112f704-b1a4-4c91-a521-4e98afd4f813",2026:"53165a16-84d4-4bc3-be3a-1c42b33a46eb"}],["Karumba",-17.493,140.834,1,{2027:"fd65253b-131f-4dad-8179-3ae45497f4dc",2026:"fb79c169-4613-4b75-a71f-112fe7457c41"}]];
+// Queensland Government tide tables: name, lat, lon, 1 if it sits up a river or inside a bay, 2 for the Brisbane River (only used along the river itself), table for each year
+const QTIDE = [["Gold Coast Seaway",-27.935,153.432,0,{2027:"784e567b-e780-490d-acea-919c52bbf274",2026:"94a28942-b589-4c41-849c-619bae60f2ba"}],["Southport",-27.967,153.415,1,{2027:"c96e164a-3b5c-4e6c-bac5-a22ab53ddfad",2026:"6337d808-ff90-4889-9a52-b2c3f77dcccd"}],["Brisbane city (Port Office)",-27.4735,153.0315,2,{2027:"231146b5-da3c-4d0d-9322-1ca263d5b896",2026:"a1d748d5-3372-4cae-b792-d97b4bad9c0c"}],["Gateway Bridge (Pinkenba)",-27.4447,153.1003,2,{2027:"0e1de4b4-9395-4243-854d-4fd461918e62",2026:"29c17a5d-43d6-4026-b3f5-8037216bdefc"}],["Brisbane Bar",-27.367,153.167,1,{2027:"f950544c-f5c1-49d5-b366-af2607c5493c",2026:"6a625dd1-7b8c-4689-92e3-9be4fd777709"}],["Scarborough",-27.193,153.11,1,{2027:"ed238d1b-080e-40e3-b15c-8ee74e854de3",2026:"74d2b81f-2657-42dd-a193-7bc77fdb48b9"}],["Shorncliffe",-27.328,153.086,1,{2027:"5da2f3ec-eff6-4a8f-9324-4b25238350c9",2026:"a897ceff-80fd-40fa-9645-257f283e59b5"}],["Tangalooma Jetty",-27.178,153.37,1,{2027:"42a47de7-1724-4092-adf5-e5921397965c",2026:"9d73ece4-551b-4474-9c4d-e8bd0812542c"}],["Mooloolaba",-26.684,153.119,0,{2027:"3b846b9c-09b2-47f4-b1a8-07a8da59d355",2026:"58920636-0eb3-419f-bc28-68e1d0b88c82"}],["Noosa Head",-26.383,153.1,0,{2027:"46d20b05-c988-41e7-a4c8-c9bbaf777974",2026:"1977d083-3119-41aa-8758-3980f3eb8a3f"}],["Waddy Point K'gari",-24.97,153.35,0,{2027:"0492ad31-e659-41d7-8c76-a95285140730",2026:"e8defc9c-870b-47d8-8467-c40b37c4c448"}],["Tin Can Bay Snapper Creek",-25.905,153.0,1,{2027:"d8965d65-2392-40fc-a561-106390f5c9e9",2026:"949977d3-d128-4cea-9ce2-a832ee44955e"}],["Urangan",-25.293,152.911,1,{2027:"a737e60e-8e17-4687-a1ec-7a459b87d29e",2026:"3998fbdc-4e89-44b7-b544-904e64a12dd8"}],["Burnett Heads",-24.76,152.4,0,{2027:"5e6e51b1-580b-4515-bbc6-1e5e03f6aee6",2026:"64f15daf-b8b3-474a-ae23-ec28a6b2f9b1"}],["South Trees",-23.855,151.313,1,{2027:"4cd5cf90-5aed-4a0e-86a0-503507592ae5",2026:"0669040b-75cb-46b1-9ee6-47c799eab252"}],["Port Alma",-23.583,150.866,1,{2027:"d4b966dc-6c06-4a06-b933-cc99dfefb629",2026:"f84c4c03-ea95-4564-9f8f-757e668967cf"}],["Rosslyn Bay",-23.161,150.79,0,{2027:"4b0dc5be-c232-4461-a6a6-3550da605529",2026:"14d386ed-e2f3-4210-a736-9cf10721e947"}],["Hay Point",-21.276,149.309,0,{2027:"279f3ac9-c987-432e-94cd-15d30b9f9736",2026:"cf26e8ce-36ef-4e23-a16f-01014d9e76bf"}],["Mackay",-21.107,149.227,0,{2027:"72fe64d7-f482-4d40-b055-553b96ed33f3",2026:"2cd8f3ed-7f9c-492f-ba3a-75081fb3bd2b"}],["Shute Harbour",-20.293,148.785,0,{2027:"9a8da85f-2799-4668-b5a8-2953bfdce195",2026:"35c2e31e-b648-4334-bcf9-b44a37c7b9ca"}],["Bowen",-20.022,148.251,0,{2027:"f98f4dd7-4d72-4ccf-bbdc-669e4c4f624b",2026:"d4324ba3-322a-4d7c-b9d2-9b1703f96f76"}],["Abbot Point",-19.86,148.09,0,{2027:"4fb76039-7cbd-47fc-a304-4237eb1d9f60",2026:"47e590ab-8624-4a4c-a32a-a598ff5e1419"}],["Cape Ferguson",-19.277,147.06,0,{2027:"dcbd7018-b504-4878-9ded-59781e33c0ba",2026:"b1f18899-48da-4389-b9b1-8322bcceedc2"}],["Townsville",-19.254,146.835,0,{2027:"0972649c-8afd-4bbd-a1a9-60da1f93f2a5",2026:"af1244df-96c1-426f-9e97-1c815e4922e9"}],["Lucinda",-18.522,146.386,0,{2027:"5d2ee683-51a4-4709-8f3f-7a31a46f9484",2026:"d7dcc457-64de-4782-ad13-06c4ed553e8d"}],["Cardwell",-18.262,146.033,0,{2027:"e753aa9a-de8a-4ac8-97c7-f956a6e5144e",2026:"89739b0f-bd81-47c6-94cb-b90e64f39773"}],["Clump Point",-17.868,146.12,0,{2027:"3b2a8e20-d051-407c-953c-4b6d9cab5c45",2026:"6428d243-f37f-43b6-b542-867dfea6482f"}],["Mourilyan",-17.6,146.124,0,{2027:"39c59e72-8d26-425d-b311-00ef4a70b0d1",2026:"f351433f-60fc-450e-8cbc-b610140ee8ef"}],["Cairns",-16.925,145.78,0,{2027:"5910da5d-d512-4c00-85cd-7874c7355279",2026:"79eddebd-1fb2-45b9-bdbb-56a912f71657"}],["Palm Cove",-16.742,145.673,0,{2027:"3243ab94-429b-42f1-94cb-ff946e1e6c38"}],["Port Douglas",-16.484,145.46,0,{2027:"f79205b7-bb7f-49bb-872d-615cdc45d0b8",2026:"02504931-484f-4d44-9345-9f8553a772b6"}],["Cooktown",-15.46,145.248,0,{2027:"8bbde58f-2200-4375-906d-b5e27a70e51d",2026:"f1672073-ec1a-452a-b2a6-d32779efcaa8"}],["Cape Flattery",-14.965,145.31,0,{2027:"bebf96c3-66b1-4301-b7f0-9ea33e6151c4",2026:"d6dcebf9-4eaf-4529-82fd-17a3a5225459"}],["Lizard Island",-14.665,145.45,0,{2027:"98e5d171-7e4e-4edb-ae5f-a1746dd57384",2026:"6a76b241-c0e5-43e5-a8ec-32760df160d2"}],["Thursday Island",-10.587,142.222,1,{2027:"e2d12cb6-7baa-48db-a5bd-4480293be25c",2026:"ccee5ff2-f48d-43e3-8783-4c9719206fd3"}],["Weipa",-12.67,141.863,1,{2027:"8112f704-b1a4-4c91-a521-4e98afd4f813",2026:"53165a16-84d4-4bc3-be3a-1c42b33a46eb"}],["Karumba",-17.493,140.834,1,{2027:"fd65253b-131f-4dad-8179-3ae45497f4dc",2026:"fb79c169-4613-4b75-a71f-112fe7457c41"}]];
 // Queensland Government wave buoys
 const QBUOY = [["Caloundra",-26.847,153.154],["North Moreton Bay",-26.899,153.282],["Mooloolaba",-26.567,153.181],["Gladstone",-23.895,151.502],["Emu Park",-23.303,151.072],["Townsville",-19.176,147.075],["Wide Bay",-25.761,153.203],["Bundaberg",-24.669,152.497],["Tweed Heads Mk4",-28.177,153.578],["Mackay Mk4",-21.035,149.548],["Palm Beach Mk4",-28.1,153.486],["Brisbane Mk4",-27.489,153.633],["Gold Coast Mk4",-27.965,153.442],["Tweed Offshore",-28.217,153.682],["Bilinga",-28.142,153.513],["Cairns Mk4",-16.733,145.712],["Woorim",-27.066,153.215]];
 const ptAt = (p, t) => { let i = Math.min(p.length - 1, Math.max(1, Math.ceil((t - p[0][0]) / (p[1][0] - p[0][0])))); const [ta, a] = p[i - 1], [tb, b] = p[i]; return a + (b - a) * (t - ta) / (tb - ta); };
@@ -1441,7 +1473,7 @@ function curve(ex) {
   return pts;
 }
 async function officialTide(loc, d0) {
-  const best = QTIDE.map(q => ({q, km: kmTo(loc, {lat: q[1], lon: q[2]})})).filter(x => x.km < 60).sort((a, b) => a.km + a.q[3] * 15 - b.km - b.q[3] * 15)[0];
+  const best = QTIDE.map(q => ({q, km: kmTo(loc, {lat: q[1], lon: q[2]})})).filter(x => x.km < 60 && (x.q[3] !== 2 || (loc.lon < 153.135 && loc.lat < -27.4 && x.km < 15))).sort((a, b) => a.km + (a.q[3] === 1 ? 15 : 0) - b.km - (b.q[3] === 1 ? 15 : 0))[0];
   if (!best) return [];
   const days = {};
   for (let i = -1; i <= 8; i++) { const d = new Date(d0 + i * D + 12 * H + 10 * H); (days[d.getUTCFullYear()] ??= []).push(`${p2(d.getUTCDate())}/${p2(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}`); }
@@ -1449,7 +1481,7 @@ async function officialTide(loc, d0) {
   const rows = (await Promise.all(Object.entries(days).map(([y, dd]) => ckan(best.q[4][y], {Date: dd}, '&limit=100')))).flat();
   const ex = rows.map(r => { const [d, m, y] = r.Date.split('/').map(Number), [h, mi] = r.Time.split(':').map(Number); return {t: Date.UTC(y, m - 1, d, h, mi) - 10 * H, h: +r.Reading, hi: +r.Ind > 0}; }).sort((a, b) => a.t - b.t);
   if (ex.length < 20) return [];
-  return [{kind: 'official', name: best.q[0], who: 'Queensland Government tide tables', km: best.km, bay: best.q[3], ex, pts: curve(ex), low: true}];
+  return [{kind: 'official', name: best.q[0], who: 'Queensland Government tide tables', km: best.km, bay: best.q[3] === 1, river: best.q[3] === 2, ex, pts: curve(ex), low: true}];
 }
 let tideIx, tideCalc;
 async function gaugeTides(loc, d0) {
@@ -1514,7 +1546,7 @@ function combine(sea, mw, ww, buoy, sat) {
       h.vs = c.map(q => q.k);
       if (c.length > 2) {
         const b = c.map(q => ({q, s: c.reduce((n, r) => n + Math.hypot(q.x - r.x, q.y - r.y), 0)})).sort((m, n) => m.s - n.s)[0].q;
-        if (h.wg != null && h.ws) h.wg = Math.max(b.k, h.wg * clamp(b.k / h.ws, 0.6, 1.6)); else h.wg ??= b.k;
+        if (h.wg != null && h.ws) h.wg = Math.max(b.k, h.wg * clamp(b.k / h.ws, 0.6, 1.6));
         h.ws = b.k; h.wdir = b.d;
       }
     }
@@ -1537,7 +1569,7 @@ function renderChecks(h) {
   const deg = t => Math.round((S.ft ? t * 1.8 + 32 : t) * 10) / 10 + '°';
   if (h.H != null && h.hs) {
     const lo = Math.min(...h.hs), hi = Math.max(...h.hs), d = hi - lo, n = h.hs.length, w = d <= Math.max(0.3, h.mid * 0.25) ? 3 : d <= Math.max(0.6, h.mid * 0.55) ? 2 : 1;
-    r.push(row('Waves at sea', len(h.H), n > 1 ? lab(w, ['', 'Sources disagree', 'Mostly agree', 'Sources agree'][w]) : lab(2, 'One source'), (n > 1 ? `${n} forecasts say ${len(lo)} to ${len(hi)}. ` : '') + (b ? `The ${esc(b.name)} buoy, ${Math.round(b.km)} km away, measured ${len(b.h)} at ${hm(b.t)}, so the next hours are adjusted to it.` : n > 1 ? 'We use the middle one.' : '')));
+    r.push(row(calmAt(S.loc) ? 'Waves in the bay' : 'Waves at sea', len(h.H), n > 1 ? lab(w, ['', 'Sources disagree', 'Mostly agree', 'Sources agree'][w]) : lab(2, 'One source'), (n > 1 ? `${n} forecasts say ${len(lo)} to ${len(hi)}. ` : '') + (b ? `The ${esc(b.name)} buoy, ${Math.round(b.km)} km away, measured ${len(b.h)} at ${hm(b.t)}, so the next hours are adjusted to it.` : n > 1 ? 'We use the middle one.' : '')));
   }
   if (h.ws != null) {
     const v = h.vs, lo = Math.min(...v), hi = Math.max(...v), n = v.length, w = hi - lo <= 10 ? 3 : hi - lo <= 20 ? 2 : 1;
@@ -1552,7 +1584,7 @@ function renderTideSources() {
   const others = S.d.tides.filter(s => s !== u), gaps = others.map(s => tideGap(u, s)).filter(x => x != null), g = gaps.length ? Math.max(...gaps) : null;
   const place = s => s.kind === 'model' ? 'Open-Meteo computer model' : s.name, sub = s => s.kind === 'model' ? 'Worldwide 8 km grid' : `${s.who}, ${Math.max(1, Math.round(s.km))} km away`;
   $('tused').innerHTML = `<span class="badge">Most trusted source</span><div class="big" style="font-size:24px;margin-top:8px">${esc(place(u))}</div><div>${esc(sub(u))}</div>`;
-  $('tagree').textContent = g == null ? 'No other source covers this place, so we could not compare it.' : g <= 20 ? `The other sources agree to within about ${Math.max(5, Math.ceil(g / 5) * 5)} minutes.` : `The other sources differ by up to about ${Math.ceil(g / 5) * 5} minutes. We use the one above because ${u.kind === 'official' ? 'it is the official table' : u.kind === 'gauge' ? 'it comes from a real tide gauge nearby' : 'the nearest gauges are in a different harbour or bay, or the tide here is very small'}.`;
+  $('tagree').textContent = g == null ? 'No other source covers this place, so we could not compare it.' : g <= 20 ? `The other sources agree to within about ${Math.max(5, Math.ceil(g / 5) * 5)} minutes.` : `The other sources differ by up to about ${Math.ceil(g / 5) * 5} minutes. We use the one above because ${u.kind === 'official' ? 'it is the official table' : u.kind === 'gauge' ? 'it comes from a real tide gauge nearby' : 'the nearest gauges are in a different harbour or bay, or the tide here is very small'}.${u.river ? ' High tide reaches the bay first and the river later, so a difference is normal here.' : ''}`;
   $('tsrc').innerHTML = [u, ...others].map(s => {
     const e = a && s.ex.filter(x => x.hi).reduce((p, x) => !p || Math.abs(x.t - a.t) < Math.abs(p.t - a.t) ? x : p, null), d = e && Math.round((e.t - a.t) / M);
     return `<div class="chk"><div><b>${esc(place(s))}</b><span class="k">${esc(sub(s))}</span></div><div><b>${e ? hm(e.t) : '—'}</b><div class="k">${s === u ? 'Used in the app' : !e ? '' : d === 0 ? 'Same time' : `${Math.abs(d)} min ${d > 0 ? 'later' : 'earlier'}`}</div></div></div>`;
@@ -1562,13 +1594,13 @@ function renderTideSources() {
 /* ---------- which fish live here, and the chance of catching them ---------- */
 const nearKey = l => l.lat.toFixed(1) + ',' + l.lon.toFixed(1);
 async function fishRecords(loc) {
-  const k = nearKey(loc), all = store.get('tb.fish2', {}), c = all[k];
+  const calm = calmAt(loc), k = calm ? calm.name : nearKey(loc), all = store.get('tb.fish3', {}), c = all[k];
   if (c && Date.now() - c.at < 30 * D) return c;
   // only a rounded position is sent
-  const lat = +loc.lat.toFixed(1), lon = +loc.lon.toFixed(1), back = {}; for (const s in TAXA) back[TAXA[s]] = ALIAS[s] || s;
+  const lat = calm ? calm.lat : +loc.lat.toFixed(1), lon = calm ? calm.lon : +loc.lon.toFixed(1), back = {}; for (const s in TAXA) back[TAXA[s]] = ALIAS[s] || s;
   const names = [...Object.keys(TAXA).filter(s => s !== 'Chrysophrys auratus'), 'Pagrus auratus'], known = new Set(Object.keys(TAXA).map(s => ALIAS[s] || s));
   let out;
-  for (const km of [60, 200]) {
+  for (const km of calm ? [calm.rec] : [60, 200]) {
     const y = km / 111, x = Math.min(20, y / Math.max(0.15, Math.cos(lat * RAD))), n = {}, box = [[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]].map(([a, b]) => `${(lon + a * x).toFixed(2)} ${(lat + b * y).toFixed(2)}`).join(',');
     const twice = u => getJson(u, 12000).catch(() => new Promise(r => setTimeout(r, 1500)).then(() => getJson(u, 12000)));
     const [i, o] = await Promise.allSettled([
@@ -1581,30 +1613,32 @@ async function fishRecords(loc) {
     out = {at: Date.now(), km, n, src: [i.status === 'fulfilled', o.status === 'fulfilled']};
     if (Object.keys(n).length >= 8) break;
   }
-  if (out.src[0] && out.src[1]) { all[k] = out; const keep = Object.entries(all).sort((a, b) => b[1].at - a[1].at).slice(0, 15); store.set('tb.fish2', Object.fromEntries(keep)); }
+  if (out.src[0] && out.src[1]) { all[k] = out; const keep = Object.entries(all).sort((a, b) => b[1].at - a[1].at).slice(0, 15); store.set('tb.fish3', Object.fromEntries(keep)); }
   return out;
 }
 function fishHere() {
-  const loc = S.loc, rk = regionOf(loc.lat, loc.lon), reg = REGIONS[rk], rec = S.d.rec, seen = new Set(), list = [], south = loc.lat < 0;
+  const loc = S.loc, calm = calmAt(loc), rk = regionOf(loc.lat, loc.lon), reg = REGIONS[rk], rec = S.d.rec, seen = new Set(), list = [], south = loc.lat < 0;
   const put = (f, hs) => {
     if (seen.has(f.sci) || !(f.ch || CHANCE[f.sci]) || (ONLY[f.sci] && !ONLY[f.sci].includes(rk))) return;
+    if (calm ? !calm.fish[f.sci] : f.sci === 'Neoarius graeffei') return; // blue catfish is a river fish, so only list it there
     seen.add(f.sci); f = {...f, ch: f.ch || CHANCE[f.sci], hs};
     if (inSEQ(loc) && SEQ[f.sci]) f = {...f, ...SEQ[f.sci], hs: true};
     if (rk === 'aus' && loc.lon > 165 && NZ[f.sci]) f = {...f, ...NZ[f.sci]};
+    if (calm) { const c = calm.fish[f.sci]; f = {...f, ch: [c[0], c[1]], wh: c[3] || f.wh}; }
     if (f.hs !== south && f.m.length < 12) f.m = f.m.map(m => (m + 5) % 12 + 1);
     list.push(f);
   };
   if (!reg.general) for (const f of reg.fish) put(f, rk === 'aus' || rk === 'safr');
-  if (rec && rec !== 'fail') { for (const f of EXTRA) put(f, f.hs); for (const [k, r] of Object.entries(REGIONS)) if (!r.general && k !== rk) for (const f of r.fish) put(f, k === 'aus' || k === 'safr'); }
+  if (calm || (rec && rec !== 'fail')) { for (const f of EXTRA) put(f, f.hs); for (const [k, r] of Object.entries(REGIONS)) if (!r.general && k !== rk) for (const f of r.fish) put(f, k === 'aus' || k === 'safr'); }
   if (rec && rec !== 'fail') {
     // where hundreds of fish have been photographed but never this one, old catalogue records count for little
-    const seenMuch = Object.values(rec.n).reduce((n, r) => n + r[0], 0) > 250, base = inSEQ(loc) ? SEQ_COMMON : {};
+    const seenMuch = Object.values(rec.n).reduce((n, r) => n + r[0], 0) > 250, base = calm ? Object.fromEntries(Object.entries(calm.fish).map(([s, c]) => [s, c[2]])) : inSEQ(loc) ? SEQ_COMMON : {};
     return {rk, list: list.filter(f => (f.rec = rec.n[f.sci]) || base[f.sci]).map(f => {
       const [i, o] = f.rec || [0, 0], s = i + Math.min(o, 3 * i + 10);
       return {...f, p: Math.max(base[f.sci] || 0, s / (s + 6) * (i && o ? 1 : i || !rec.src[0] ? 0.8 : seenMuch ? 0.25 : 0.7))};
     })};
   }
-  return {rk, list: list.map(f => ({...f, p: inSEQ(loc) && SEQ_COMMON[f.sci] || 0.6}))};
+  return {rk, list: list.map(f => ({...f, p: calm ? calm.fish[f.sci][2] : inSEQ(loc) && SEQ_COMMON[f.sci] || 0.6}))};
 }
 function chanceOf(f, di) {
   const b = bestFor(f, di), ins = f.m.includes(di.month), warm = Math.abs(S.loc.lat) < 18;
@@ -1649,6 +1683,9 @@ let loadId = 0;
 async function load(loc, keepDay) {
   const id = ++loadId;
   S.loc = loc; S.allFish = false; $('dpick').hidden = true; store.set('tb.last', loc); document.body.classList.remove('noloc');
+  const calm = calmAt(loc), was = document.body.classList.contains('calm');
+  document.body.classList.toggle('calm', !!calm); $('t-surf').textContent = calm ? 'Wind' : 'Surf'; $('cams').hidden = S.tab !== 'surf' || !!calm;
+  if (!!calm !== was) setOverlay(calm ? 'wind' : 'waves');
   $('refresh').disabled = true; $('refresh').textContent = 'Refreshing…';
   $('pname').textContent = loc.name; $('psub').textContent = loc.sub || '';
   $('pcoord').textContent = `${dms(loc.lat, 'N', 'S')}  ${dms(loc.lon, 'E', 'W')}`;
@@ -1667,9 +1704,9 @@ async function load(loc, keepDay) {
     const [j, w, mw, ww, buoy, sat, coast] = await Promise.all([fetch(u).then(r => r.json()), fetch(wu).then(r => r.json()).catch(() => null),
       quiet(getJson(`https://marine-api.open-meteo.com/v1/marine?${ll}&hourly=wave_height&models=${Object.keys(WAVES)}&timezone=auto&forecast_days=7&cell_selection=sea`)),
       quiet(getJson(`https://api.open-meteo.com/v1/forecast?${ll}&hourly=wind_speed_10m,wind_direction_10m&models=${Object.keys(WINDS)}&timezone=auto&forecast_days=7`)),
-      quiet(buoyFor(loc)),
+      calm ? null : quiet(buoyFor(loc)),
       quiet(getJson(`https://pae-paha.pacioos.hawaii.edu/erddap/griddap/dhw_5km.json?CRW_SST%5B(last)%5D%5B(${loc.lat})%5D%5B(${loc.lon})%5D`, 3500).then(x => x.table.rows[0][3])),
-      spotAt(loc) || nearSpot(loc, 2) ? null : coastFace(loc.lat, loc.lon).catch(() => null)]);
+      calm || spotAt(loc) || nearSpot(loc, 2) ? null : coastFace(loc.lat, loc.lon).catch(() => null)]);
     if (id !== loadId) return;
     if (j.error) throw new Error(j.reason || 'No data');
     const off = j.utc_offset_seconds * 1000;
@@ -1743,7 +1780,7 @@ const dayTitle = di => { const l = dayLabel(S.day, di.s); return `${l.word}, ${l
 function renderDays() {
   $('days').innerHTML = [0,1,2,3,4,5,6].map(i => {
     const di = dayInfo(i), l = dayLabel(i, di.s);
-    if (S.tab === 'surf') {
+    if (S.tab === 'surf' && !calmAt(S.loc)) {
       const sd = surfDay(i);
       return `<button class="day" type="button" data-i="${i}" aria-pressed="${i === S.day}" aria-label="${esc(l.word)} ${esc(l.d)}, surf ${span(sd.mean)}, ${QN[sd.q]}"><b>${esc(l.w)}</b><small>${esc(l.d)}</small><span class="sz"><span class="rg">${span(sd.mean)}</span><span class="av">${len(sd.mean)}</span></span>${dots(sd.q, 4)}</button>`;
     }
@@ -1878,7 +1915,7 @@ const TABS = ['surf', 'tides', 'bite'];
 function setTab(t, push) {
   S.tab = TABS.includes(t) ? t : 'surf';
   for (const k of TABS) { $('t-' + k).setAttribute('aria-selected', S.tab === k); $(k).hidden = S.tab !== k; }
-  $('cams').hidden = S.tab !== 'surf';
+  $('cams').hidden = S.tab !== 'surf' || !!calmAt(S.loc);
   store.set('tb.tab2', S.tab);
   if (S.d) { renderDays(); renderSurf(); }
   if (push && location.hash !== '#' + S.tab) history.replaceState(null, '', '#' + S.tab);
@@ -1909,7 +1946,7 @@ async function search(q) {
   try {
     const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=en&format=json`, {signal: my.signal});
     const j = await r.json();
-    show([...own, ...(j.results || []).map(g => ({name: g.name, sub: [g.admin1, g.country].filter(Boolean).join(', '), lat: g.latitude, lon: g.longitude}))], true);
+    show([...own, ...(j.results || []).filter(g => !own.some(s => plain(s.name) === plain(g.name) && kmTo(s, {lat: g.latitude, lon: g.longitude}) < 3)).map(g => ({name: g.name, sub: [g.admin1, g.country].filter(Boolean).join(', '), lat: g.latitude, lon: g.longitude}))], true);
   } catch (e) { if (e.name !== 'AbortError' && !own.length) hideSug(); }
 }
 const hideSug = () => { $('sug').style.display = 'none'; $('sug').innerHTML = ''; };
@@ -1976,8 +2013,7 @@ $('from').addEventListener('click', e => { const b = e.target.closest('button');
 $('more').addEventListener('click', () => { S.allFish = !S.allFish; renderFish(dayInfo(S.day)); });
 document.querySelector('.windy .seg').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  overlay = b.dataset.o; for (const x of b.parentNode.children) x.setAttribute('aria-pressed', x === b);
-  showWindy();
+  setOverlay(b.dataset.o); showWindy();
 });
 const unitText = () => { $('unit').textContent = S.ft ? 'ft, mph' : 'm, m/s'; $('unit').setAttribute('aria-label', `Units: ${S.ft ? 'feet and mph' : 'metres and m/s'}. Switch`); };
 unitText();
