@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#06333a">
 <title>Surf, tide and bite time</title>
-<meta name="claude:search" content="A surf and fishing app with three tabs: Surf shows wave height, swell, wind, tide and water temperature hour by hour with a rating, Tides shows the tide curve and high and low tide times for any coastal place in the world, and Bite time shows solunar feeding periods, an hour-by-hour bite forecast and a guide with photos of the fish found in that region, with baits, lures and tips. A tide table, solunar calendar and species guide in one.">
+<meta name="claude:search" content="A surf and fishing app with four tabs: Surf shows wave height, swell, wind, tide and water temperature hour by hour with a rating, Tides shows the tide curve and high and low tide times for any coastal place in the world, and Bite time shows solunar feeding periods, an hour-by-hour bite forecast and a guide with photos of the fish found in that region, with baits, lures and tips. Map shows hundreds of surf spots, fishing spots and boat ramps around Australia that open in the app. A tide table, solunar calendar and species guide in one.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@125,800&family=Instrument+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
@@ -62,7 +62,7 @@ header{background:var(--navy);color:#fff;padding-top:14px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 2px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chips:empty{display:none}
-.noloc .bar,.noloc main,.noloc .acts,.noloc #refresh{display:none}
+.noloc:not(.onmap) main,.noloc .acts,.noloc #refresh,.onmap .place,.onmap .days{display:none}
 .chip{flex:none;height:36px;border-radius:18px;border:1px solid #3b7379;background:transparent;color:#dcedec;padding:0 14px;font-size:15px;font-weight:500}
 .chip[aria-pressed=true]{background:#fff;color:var(--navy);border-color:#fff;font-weight:700}
 .chips .lab{flex:none;align-self:center;color:#a5c6c7;font-size:14px}
@@ -79,9 +79,10 @@ header{background:var(--navy);color:#fff;padding-top:14px}
 
 /* tabs + days */
 .bar{position:sticky;top:0;z-index:10;background:var(--navy);padding-bottom:12px}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--navy2);border-radius:14px;padding:4px;max-width:460px}
+.tabs{display:grid;grid-template-columns:repeat(4,auto);gap:4px;background:var(--navy2);border-radius:14px;padding:4px;max-width:560px}
 .tab{height:44px;border:0;border-radius:11px;background:transparent;color:#bcd8d8;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
 .tab[aria-selected=true]{background:#fff;color:var(--navy)}
+@media(max-width:350px){.tab{font-size:14px;gap:4px}}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:16px 0 4px}
 .day{border:0;border-radius:6px;background:var(--card);padding:10px 2px 9px;display:grid;justify-items:center;gap:3px}
 .day b{font-size:15px;font-weight:800}
@@ -244,6 +245,37 @@ details.card p{margin:10px 0 0;max-width:70ch}
 .why{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:14px;color:var(--mute)}.why .season{margin:0}
 .fish summary{cursor:pointer;font-weight:700;min-height:32px;padding-top:4px}.fmore{display:grid;gap:12px;padding-top:10px}
 .calm .hero,.calm .surfchart,.calm #sbody>.two,.calm #sbody>.note{display:none}
+/* map tab */
+.onmap .chips{padding-bottom:12px}.onmap .top{padding-bottom:12px}.onmap .chips:not(:empty){padding-top:0}
+.mtop{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.mtop label{display:flex;gap:8px;align-items:center;min-height:40px;font-weight:700;cursor:pointer}
+.mtop input{width:20px;height:20px;accent-color:#0b7a80;margin:0}
+#mcount{color:var(--mute);font-size:15px}
+@media(max-width:560px){#mfilter{width:100%}#mfilter button{flex:1;padding:0 8px}}
+#mapbox{position:relative;z-index:0;isolation:isolate;height:min(68vh,720px);height:min(68dvh,720px);min-height:380px;border-radius:12px;background:var(--water);overflow:hidden;font:inherit}
+#mapbox:empty::before{content:"Loading the map…";position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-weight:700}
+#mapbox .leaflet-control-attribution{font-size:12px}
+.leaflet-marker-icon.sp{display:grid;place-items:center;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 5px #0007}
+.sp svg{display:block}.sp.s{background:#0b7a80;color:#fff}.sp.f{background:#ffcc33;color:#06333a}.sp.s.f{background:linear-gradient(90deg,#0b7a80 50%,#ffcc33 50%);color:#06333a}.sp.s.f svg{background:#fff;border-radius:50%;padding:3px;width:22px;height:22px}
+.sp i{display:none;position:absolute;left:50%;top:100%;translate:-50% 2px;font:700 13px/1.15 "Instrument Sans",system-ui,sans-serif;color:#06333a;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 4px #fff,0 0 4px #fff;width:max-content;max-width:120px;text-align:center;pointer-events:none}
+.named .sp i{display:block}
+.leaflet-marker-icon.cl{display:grid;place-items:center;border-radius:50%;background:#06333a;color:#fff;border:3px solid #ffffffd9;font:700 15px/1 "Instrument Sans",system-ui,sans-serif;box-shadow:0 1px 6px #0006}
+.leaflet-marker-icon.cl:hover{background:#0b7a80}
+#mapbox .leaflet-marker-icon:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.leaflet-marker-icon.me{border-radius:50%;border:4px solid #cf3b28;pointer-events:none}
+#mapbox .leaflet-popup-content-wrapper,#mapbox .leaflet-popup-tip{background:var(--card);color:var(--ink)}
+#mapbox .leaflet-popup-content-wrapper{border-radius:12px}
+#mapbox .leaflet-popup-content{margin:16px;font:16px/1.4 "Instrument Sans",system-ui,sans-serif}
+#mapbox .leaflet-popup-close-button{width:40px;height:40px;font:400 24px/40px system-ui;color:var(--mute)}
+.mp b{display:block;font-size:19px;line-height:1.15;padding-right:22px}.mp span{display:block;color:var(--mute);font-size:15px;margin-top:4px}
+.mp div{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.mp button{min-height:44px;border-radius:8px;border:2px solid var(--ink);background:transparent;font-weight:700;padding:0 14px;flex:1 1 auto}
+.mp button:first-child{background:#ffcc33;border-color:#ffcc33;color:#06333a;flex-basis:100%}
+#mapbox .mp a{display:inline-block;margin-top:10px;color:var(--blue);font-weight:700;padding:6px 0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #mapbox .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}
+:root:not([data-theme=light]) .sp i{color:#fff;text-shadow:0 0 3px #04242a,0 0 3px #04242a,0 0 4px #04242a,0 0 4px #04242a}}
+:root[data-theme=dark] #mapbox .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}
+:root[data-theme=dark] .sp i{color:#fff;text-shadow:0 0 3px #04242a,0 0 3px #04242a,0 0 4px #04242a,0 0 4px #04242a}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -270,6 +302,7 @@ details.card p{margin:10px 0 0;max-width:70ch}
       <button class="tab" role="tab" id="t-surf" aria-controls="surf" aria-selected="true" type="button">Surf</button>
       <button class="tab" role="tab" id="t-tides" aria-controls="tides" aria-selected="false" type="button">Tides</button>
       <button class="tab" role="tab" id="t-bite" aria-controls="bite" aria-selected="false" type="button">Bite time</button>
+      <button class="tab" role="tab" id="t-map" aria-controls="map" aria-selected="false" type="button">Map</button>
     </div>
   </div>
 </div>
@@ -363,6 +396,18 @@ details.card p{margin:10px 0 0;max-width:70ch}
         <p><b>Moon phase</b> sets the day: new and full moon rate highest, quarter moons lowest. A period within about an hour of sunrise or sunset gets an extra boost.</p>
         <p><b>Best time for each fish</b> picks the feeding period that best suits that fish's favourite light and tide.</p>
       </details>
+    </section>
+
+    <section id="map" role="tabpanel" aria-labelledby="t-map" class="stack" style="margin-top:12px" hidden>
+      <div class="mtop">
+        <div class="seg" id="mfilter" role="group" aria-label="Show on the map"><button type="button" data-f="all">All</button><button type="button" data-f="surf">Surfing</button><button type="button" data-f="fish">Fishing</button></div>
+        <label id="mrl"><input type="checkbox" id="mramps">Boat ramps</label>
+        <span id="mcount" role="status"></span>
+      </div>
+      <p class="warn" id="mwarn" role="status" hidden></p>
+      <div id="mapbox"></div>
+      <p class="note">Tap a numbered circle to zoom in, then tap a spot to open it. The map has the most spots between Noosa and Ballina, and the best-known ones on the rest of the Australian coast. Follow local signs, because some jetties close and some areas do not allow fishing. Boat ramps cover New South Wales and Brisbane.</p>
+      <p class="note">Map and names: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Spot names were also checked with <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0). Boat ramps: <a href="https://opendata.transport.nsw.gov.au/" target="_blank" rel="noopener">Transport for NSW</a> and <a href="https://data.brisbane.qld.gov.au/" target="_blank" rel="noopener">Brisbane City Council</a> (CC BY 4.0). Beaches and artificial reefs: <a href="https://www.data.qld.gov.au/" target="_blank" rel="noopener">Queensland Government</a> (CC BY 4.0). Map tool: <a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a>.</p>
     </section>
   </div>
 </main>
@@ -1157,6 +1202,7 @@ const BREAKS = [ // name, area, lat, lon, way the beach faces (checked on satell
   ["Greenmount", "Gold Coast, Queensland", -28.1652, 153.5438, 5, 80, "live:greenmount", ""],
   ["Rainbow Bay", "Gold Coast, Queensland", -28.1636, 153.548, 345, 85, "live:snapper-rocks", ""],
   ["Snapper Rocks", "Gold Coast, Queensland", -28.162, 153.55, 15, 90, "live:snapper-rocks", "superbank snapper"],
+  ["Froggies Beach", "Gold Coast, Queensland", -28.1631, 153.5506, 60, 0, "", "froggys froggy beach frog coolangatta"],
   ["Duranbah (D-Bah)", "Tweed Coast, New South Wales", -28.168, 153.552, 75, 0, "live:duranbah", "dbah d bah"],
   ["Fingal Head", "Tweed Coast, New South Wales", -28.1975, 153.5695, 55, 85, "", ""],
   ["Dreamtime Beach", "Tweed Coast, New South Wales", -28.2055, 153.57, 100, 0, "", "fingal"],
@@ -1195,7 +1241,20 @@ const CALM = [
     'Pomatomus saltatrix': [26, 28, .9, 'River mouth and rock walls'], 'Pomadasys kaakan': [16, 26, .9, 'Channel edges'], 'Lutjanus argentimaculatus': [8, 14, .8, 'Rock walls and wharves'], 'Lutjanus russellii': [16, 22, .85, 'Rock walls'],
     'Epinephelus coioides': [10, 16, .8, 'Rock walls and wharves'], 'Scomberomorus queenslandicus': [5, 28, .75, 'Beacons and channel edges in the bay'], 'Caranx sexfasciatus': [8, 12, .7, 'Rock walls and lights at night'], 'Eleutheronema tetradactylum': [5, 8, .6, 'Muddy edges near the river mouth']}}
 ];
-const calmAt = l => l && CALM.find(c => kmTo(c, l) < c.km);
+// Other rivers, creeks and bays (places with w). These numbers cover the bays and estuaries from Hervey Bay to the south of New South Wales.
+const ESTUARY = {
+  'Acanthopagrus australis': [46, 44, .97, 'Rock walls, bridges, jetties and oyster beds'], 'Platycephalus fuscus': [32, 42, .95, 'Sand and mud edges, channel drop-offs and creek mouths'], 'Sillago ciliata': [32, 34, .92, 'Sandbanks and yabby beds'],
+  'Sillago maculata': [18, 34, .7, 'Muddy and sandy bottom in bays'], 'Girella tricuspidata': [14, 14, .85, 'Rock walls and weedy edges'], 'Rhabdosargus sarba': [20, 20, .75, 'Rock walls and sandy channels near the mouth'],
+  'Pomatomus saltatrix': [24, 26, .88, 'River mouth and lower river, chasing small bait fish'], 'Argyrosomus japonicus': [9, 15, .88, 'Deep holes, bridges and the river mouth at night'], 'Caranx sexfasciatus': [9, 14, .6, 'Around lights, bridges and pontoons'],
+  'Pseudocaranx georgianus': [10, 15, .6, 'Deep channels and rock walls near the mouth'], 'Chrysophrys auratus': [5, 18, .7, 'Deep channels, reefs and rock walls in bays'],
+  'Lutjanus argentimaculatus': [8, 13, .8, 'Snags, bridges and rock bars'], 'Lutjanus russellii': [13, 17, .75, 'Rock walls, bridges and jetties'], 'Pomadasys kaakan': [8, 13, .6, 'Deep bends and channel edges']};
+const WARMER = ['Caranx sexfasciatus', 'Lutjanus argentimaculatus', 'Lutjanus russellii', 'Pomadasys kaakan']; // not expected south of about Coffs Harbour
+function quietWater(l) {
+  const lat = +l.lat.toFixed(1), lon = +l.lon.toFixed(1), ok = lat > -37.5 && lat < -25 && lon > 149.5;
+  return {name: `quiet ${lat},${lon}`, lat, lon, km: 0, rec: 15, other: true, fish: ok ? Object.fromEntries(Object.entries(ESTUARY).filter(([s]) => lat > -30.5 || !WARMER.includes(s))) : null};
+}
+const calmAt = l => l && (CALM.find(c => kmTo(c, l) < c.km) || (l.w ? quietWater(l) : undefined));
+const riverFish = l => { const c = calmAt(l); return c && c.fish ? c : null; };
 const spotAt = l => BREAKS.find(s => key(s) === key(l));
 const kmTo = (a, b) => Math.hypot((a.lat - b.lat) * 111.3, (a.lon - b.lon) * 111.3 * Math.cos(a.lat * RAD));
 const nearSpot = (l, km, ok = () => true) => BREAKS.filter(x => ok(x) && kmTo(x, l) < km).sort((a, b) => kmTo(a, l) - kmTo(b, l))[0];
@@ -1212,10 +1271,19 @@ function toSafari(url) {
   const other = /CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|GSA\/|DuckDuckGo|Brave|FBAN|FBAV|Instagram/.test(ua) || navigator.standalone === true;
   return ios && other && !old ? 'x-safari-' + url : url;
 }
+// Places for the map and the search box: kind s surf, j jetty, r rock wall, b beach, h rocks, v river or bay, o reef, m boat ramp
+let PLACES = [], placesJob;
+const TYPE = {s: 'Surf spot', j: 'Jetty or pier', r: 'Rock wall or harbour', b: 'Beach fishing', h: 'Rock fishing', v: 'River, creek or bay', o: 'Artificial reef, by boat only', m: 'Boat ramp'};
+const BOTH = ['Sunshine Beach', 'Rainbow Beach', 'Fingal Head', 'Kingscliff', 'Hastings Point', 'Pottsville', 'Brunswick Heads', 'Seven Mile Beach (Lennox)', 'Lighthouse Beach (Ballina)'];
+const getPlaces = () => placesJob ??= getJson(DIR + 'map/places.json', 15000).then(j => { PLACES = j.p.map(([name, s, lat, lon, t, w]) => ({name, sub: j.subs[s], lat, lon, t, w})); }).catch(() => { placesJob = null; });
+const isSurf = s => s.face != null || s.t === 's';
+const isFish = s => !isSurf(s) || BOTH.includes(s.name);
+const kindOf = s => s.fish ? 'River and port fishing' : isSurf(s) ? isFish(s) ? 'Surf spot, and good for beach fishing' : TYPE.s : TYPE[s.t];
+const asLoc = s => ({name: s.name, sub: s.sub, lat: s.lat, lon: s.lon, ...(s.w ? {w: 1} : {})});
 const plain = s => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 function findSpots(q) {
-  const w = plain(q).split(' '), rank = s => plain(s.name).startsWith(plain(q)) || s.fish && plain(s.alt).startsWith(plain(q)) ? 0 : w.every(x => plain(s.name).includes(x)) ? 1 : 2;
-  return [...CALM, ...BREAKS].filter(s => { const all = plain(s.name + ' ' + s.alt + ' ' + s.sub); return w.every(x => all.includes(x)); }).sort((a, b) => rank(a) - rank(b)).slice(0, 6);
+  const w = plain(q).split(' '), rank = s => plain(s.name).startsWith(plain(q)) || s.fish && plain(s.alt).startsWith(plain(q)) ? 0 : s.t === 'm' ? 3 : w.every(x => plain(s.name).includes(x)) ? 1 : 2;
+  return [...CALM, ...BREAKS, ...PLACES].filter(s => { const all = plain(s.name + ' ' + (s.alt || '') + ' ' + s.sub); return w.every(x => all.includes(x)); }).sort((a, b) => rank(a) - rank(b)).slice(0, 6);
 }
 
 /* ---------- beach direction from the coastline (GSHHG shoreline, land always on the left) ---------- */
@@ -1594,7 +1662,7 @@ function renderTideSources() {
 /* ---------- which fish live here, and the chance of catching them ---------- */
 const nearKey = l => l.lat.toFixed(1) + ',' + l.lon.toFixed(1);
 async function fishRecords(loc) {
-  const calm = calmAt(loc), k = calm ? calm.name : nearKey(loc), all = store.get('tb.fish3', {}), c = all[k];
+  const calm = riverFish(loc), k = calm ? calm.name : nearKey(loc), all = store.get('tb.fish3', {}), c = all[k];
   if (c && Date.now() - c.at < 30 * D) return c;
   // only a rounded position is sent
   const lat = calm ? calm.lat : +loc.lat.toFixed(1), lon = calm ? calm.lon : +loc.lon.toFixed(1), back = {}; for (const s in TAXA) back[TAXA[s]] = ALIAS[s] || s;
@@ -1617,7 +1685,7 @@ async function fishRecords(loc) {
   return out;
 }
 function fishHere() {
-  const loc = S.loc, calm = calmAt(loc), rk = regionOf(loc.lat, loc.lon), reg = REGIONS[rk], rec = S.d.rec, seen = new Set(), list = [], south = loc.lat < 0;
+  const loc = S.loc, calm = riverFish(loc), rk = regionOf(loc.lat, loc.lon), reg = REGIONS[rk], rec = S.d.rec, seen = new Set(), list = [], south = loc.lat < 0;
   const put = (f, hs) => {
     if (seen.has(f.sci) || !(f.ch || CHANCE[f.sci]) || (ONLY[f.sci] && !ONLY[f.sci].includes(rk))) return;
     if (calm ? !calm.fish[f.sci] : f.sci === 'Neoarius graeffei') return; // blue catfish is a river fish, so only list it there
@@ -1695,7 +1763,7 @@ async function load(loc, keepDay) {
   $('cams').href = toSafari(camHref);
   if ($('cams').href.startsWith('x-safari-')) $('cams').removeAttribute('target'); else $('cams').target = '_blank';
   $('cams').setAttribute('aria-label', cam ? `${cam.label}: ${cam.about}, opens in a new tab` : `Find surf cams ${near ? 'near you' : 'for ' + loc.name}, opens a web search in a new tab`);
-  renderChips(); renderStar();
+  renderChips(); renderStar(); if (S.tab === 'map') mapTo(loc);
   showMsg('Loading the tide…'); $('smsg').hidden = false; $('smsg').textContent = 'Loading the surf…'; $('sbody').hidden = true;
   try {
     const u = `https://marine-api.open-meteo.com/v1/marine?latitude=${loc.lat}&longitude=${loc.lon}&minutely_15=sea_level_height_msl&hourly=sea_level_height_msl,wave_height,swell_wave_height,swell_wave_direction,swell_wave_period,secondary_swell_wave_height,secondary_swell_wave_direction,secondary_swell_wave_period,wind_wave_height,wind_wave_direction,wind_wave_period,sea_surface_temperature&timezone=auto&forecast_days=7&cell_selection=sea`;
@@ -1805,6 +1873,7 @@ function renderTides() {
   $('chh').textContent = 'Tide chart, ' + dayTitle(di).replace(/^(Today|Tomorrow)/, w => w.toLowerCase());
   draw(); renderTideSources();
   $('tnote').textContent = S.d.tide.low ? 'Heights are measured from about the lowest tide of the year, like printed tide tables.' : 'Heights are measured from average sea level, so a low tide can be below zero.';
+  if (S.loc.w) $('tnote').textContent += ' These times are for the coast or the river mouth. Further up a river or inside a coastal lake, the tide comes later and is smaller, sometimes by hours.';
   $('table').innerHTML = [0,1,2,3,4,5,6].map(i => {
     const d = dayInfo(i), l = dayLabel(i, d.s);
     return `<div class="tt ${i === S.day ? 'sel' : ''}"><div class="dn">${esc(l.word)}<small>${esc(l.d)}</small></div><div class="ex">${d.ex.map(e => `<span class="${e.hi ? 'h' : 'l'}"><b>${e.hi ? 'High' : 'Low'}</b>${hm(e.t)} <em>${m2(e.h)}</em></span>`).join('') || '<span>No clear turns</span>'}</div></div>`;
@@ -1911,16 +1980,83 @@ function renderBite() {
 }
 
 /* ---------- tabs ---------- */
-const TABS = ['surf', 'tides', 'bite'];
+const TABS = ['surf', 'tides', 'bite', 'map'];
 function setTab(t, push) {
   S.tab = TABS.includes(t) ? t : 'surf';
   for (const k of TABS) { $('t-' + k).setAttribute('aria-selected', S.tab === k); $(k).hidden = S.tab !== k; }
   $('cams').hidden = S.tab !== 'surf' || !!calmAt(S.loc);
+  document.body.classList.toggle('onmap', S.tab === 'map');
   store.set('tb.tab2', S.tab);
   if (S.d) { renderDays(); renderSurf(); }
   if (push && location.hash !== '#' + S.tab) history.replaceState(null, '', '#' + S.tab);
   draw();
+  if (S.tab === 'map') openMap();
 }
+
+/* ---------- map ---------- */
+let MAP, mapJob, mGroup, mRamps, mMe, mPop, mAt = '';
+const mf = store.get('tb.map', {f: 'all', r: false});
+const WAVE = '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 13c5 0 4-9 9-9 4 0 6 4 4 6-1-2-5-1-4 2"/></svg>';
+const HOOK = '<svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M1 9c3-5 9-5 12-1l4-3v8l-4-3c-3 4-9 4-12-1z"/></svg>';
+const addTag = (t, p) => new Promise((ok, no) => { const e = Object.assign(document.createElement(t), p); e.onload = ok; e.onerror = () => { e.remove(); no(new Error('map')); }; document.head.append(e); });
+const spotIcon = s => { const a = isSurf(s), b = isFish(s), n = s.t === 'm' ? 24 : 32; return L2.divIcon({className: `sp ${a ? 's' : ''} ${b ? 'f' : ''}`, iconSize: [n, n], popupAnchor: [0, -n / 2], html: (a ? WAVE : HOOK) + `<i>${esc(s.name)}</i>`}); };
+let L2;
+function popHtml(s) {
+  const surf = isSurf(s), calm = !!calmAt(s), b = (t, x) => `<button type="button" data-go="${t}">${x}</button>`, known = s.t || s.fish || s.face != null;
+  const go = surf || !known && !calm ? [b('surf', 'See the surf here'), b('bite', 'Fishing'), b('tides', 'Tides')] : [b('bite', 'See the fishing here'), b('tides', 'Tides'), b('surf', calm ? 'Wind' : 'Waves and wind')];
+  return `<div class="mp"><b>${esc(s.name)}</b><span>${esc([known ? kindOf(s) : '', s.sub].filter(Boolean).join('. '))}</span><div>${go.join('')}</div>${s.t === 'o' ? '' : `<a href="https://www.google.com/maps/dir/?api=1&amp;destination=${s.lat},${s.lon}" target="_blank" rel="noopener">Directions</a>`}</div>`;
+}
+function openPop(s, at) {
+  mPop = s;
+  L2.popup({maxWidth: 270, minWidth: 220, offset: [0, at ? -12 : -14], autoPanPadding: [12, 12]}).setLatLng([s.lat, s.lon]).setContent(popHtml(s)).openOn(MAP);
+}
+function fillMap() {
+  const all = [...CALM, ...BREAKS, ...PLACES], show = all.filter(s => (s.t !== 'm' || mf.r) && (mf.f === 'all' || (mf.f === 'surf' ? isSurf(s) : isFish(s))) && !(mf.f === 'surf' && s.t === 'm'));
+  for (const b of $('mfilter').children) b.setAttribute('aria-pressed', b.dataset.f === mf.f);
+  $('mramps').checked = mf.r; $('mrl').hidden = mf.f === 'surf';
+  const n = [show.filter(isSurf).length, show.filter(s => isFish(s) && s.t !== 'm').length, show.filter(s => s.t === 'm').length];
+  $('mcount').textContent = [mf.f !== 'fish' && n[0] + ' surf spots', mf.f !== 'surf' && n[1] + ' fishing spots', n[2] && n[2] + ' boat ramps'].filter(Boolean).join(', ');
+  if (!MAP) return;
+  MAP.closePopup(); mGroup.clearLayers();
+  mGroup.addLayers(show.map(s => L2.marker([s.lat, s.lon], {icon: spotIcon(s), title: s.name, alt: `${s.name}, ${kindOf(s)}`}).on('click', () => openPop(s, true))));
+}
+function markMe(l) {
+  mMe ??= L2.marker([l.lat, l.lon], {icon: L2.divIcon({className: 'me', iconSize: [44, 44]}), interactive: false, keyboard: false, zIndexOffset: -500}).addTo(MAP);
+  mMe.setLatLng([l.lat, l.lon]);
+}
+function mapTo(l, quiet) {
+  mAt = key(l);
+  if (!MAP) return;
+  markMe(l); MAP.setView([l.lat, l.lon], quiet ? 11 : 15, {animate: false});
+  if (!quiet) openPop([...CALM, ...BREAKS, ...PLACES].find(s => s.name === l.name && kmTo(s, l) < 0.2) || l);
+}
+function openMap() {
+  if (MAP) { MAP.invalidateSize(); if (S.loc && mAt !== key(S.loc)) mapTo(S.loc, true); return; }
+  fillMap();
+  mapJob ??= Promise.all([getPlaces(), addTag('link', {rel: 'stylesheet', href: DIR + 'map/leaflet.css'}), addTag('script', {src: DIR + 'map/leaflet.js'}).then(() => addTag('script', {src: DIR + 'map/leaflet.markercluster.js'}))]).then(() => {
+    L2 = window.L; $('mwarn').hidden = true;
+    if (!PLACES.length) { $('mwarn').hidden = false; $('mwarn').textContent = 'Some spots didn’t load. Reload the page to try again.'; }
+    MAP = L2.map('mapbox', {minZoom: 3, maxZoom: 18, worldCopyJump: true, zoomControl: true});
+    let got = 0, bad = 0;
+    L2.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 18, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'}).addTo(MAP)
+      .on('tileload', () => { got++; if (bad && PLACES.length) $('mwarn').hidden = true; bad = 0; })
+      .on('tileerror', () => { if (++bad > 3) { $('mwarn').hidden = false; $('mwarn').textContent = 'The map picture didn’t load. You can still tap the spots, or try again later.'; } });
+    mGroup = L2.markerClusterGroup({maxClusterRadius: 46, disableClusteringAtZoom: 15, showCoverageOnHover: false, chunkedLoading: false,
+      iconCreateFunction: c => { const n = c.getChildCount(), z = n < 10 ? 38 : n < 100 ? 44 : 52; return L2.divIcon({className: 'cl', iconSize: [z, z], html: `<span aria-label="${n} spots, zoom in">${n}</span>`}); }}).addTo(MAP);
+    const names = () => MAP.getContainer().classList.toggle('named', MAP.getZoom() >= 14);
+    MAP.on('zoomend', names);
+    if (S.loc) mapTo(S.loc, true); else MAP.fitBounds([[-26.35, 153.0], [-28.9, 153.65]]);
+    names(); fillMap();
+  }).catch(() => { mapJob = null; $('mwarn').hidden = false; $('mwarn').textContent = 'The map didn’t load. Check your connection, then open the Map tab again.'; });
+}
+$('mfilter').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; mf.f = b.dataset.f; store.set('tb.map', mf); fillMap(); });
+$('mramps').addEventListener('change', e => { mf.r = e.target.checked; store.set('tb.map', mf); fillMap(); });
+$('mapbox').addEventListener('click', e => {
+  const b = e.target.closest('[data-go]'); if (!b || !mPop) return;
+  const s = mPop, t = b.dataset.go; MAP.closePopup();
+  if (s.t === 'o') { S.boat = true; store.set('tb.boat', true); }
+  setTab(t, true); load(asLoc(s)); mAt = key(s); markMe(s); scrollTo({top: 0}); $('t-' + t).focus({preventScroll: true});
+});
 
 /* ---------- places ---------- */
 function renderChips() {
@@ -1939,7 +2075,7 @@ async function search(q) {
   const show = (res, done) => {
     if (my !== ctl) return;
     if (!res.length && !done) return;
-    box.innerHTML = res.length ? res.map((g, i) => `<button type="button" role="option" data-i="${i}">${esc(g.name)}<small>${esc(g.sub)}${g.face != null ? ', surf spot' : ''}</small></button>`).join('') : '<button type="button" disabled>No places match. Try a beach, town or harbour name.</button>';
+    box.innerHTML = res.length ? res.map((g, i) => `<button type="button" role="option" data-i="${i}">${esc(g.name)}<small>${esc(g.sub)}${g.t || g.face != null ? ', ' + (isSurf(g) ? 'surf spot' : TYPE[g.t].split(',')[0].toLowerCase()) : ''}</small></button>`).join('') : '<button type="button" disabled>No places match. Try a beach, town or harbour name.</button>';
     box._res = res; box._q = q; box.style.display = 'block';
   };
   show(own, false);
@@ -1964,7 +2100,7 @@ $('sug').addEventListener('click', e => {
   const b = e.target.closest('button[data-i]'); if (!b) return;
   const g = $('sug')._res[+b.dataset.i];
   clearTimeout(timer); hideSug(); $('q').value = '';
-  ctl?.abort(); ctl = null; load({name: g.name, sub: g.sub, lat: g.lat, lon: g.lon});
+  ctl?.abort(); ctl = null; load(asLoc(g));
 });
 $('sug').addEventListener('keydown', e => {
   const b = document.activeElement;
@@ -1989,7 +2125,7 @@ $('chips').addEventListener('click', e => {
 $('star').addEventListener('click', () => {
   if (!S.loc) return;
   const k = key(S.loc), i = saved.findIndex(s => key(s) === k);
-  if (i >= 0) saved.splice(i, 1); else saved.unshift({name: S.loc.name, sub: S.loc.sub, lat: S.loc.lat, lon: S.loc.lon});
+  if (i >= 0) saved.splice(i, 1); else saved.unshift(asLoc(S.loc));
   store.set('tb.saved', saved); renderChips(); renderStar();
 });
 $('days').addEventListener('click', e => {
@@ -2019,7 +2155,7 @@ const unitText = () => { $('unit').textContent = S.ft ? 'ft, mph' : 'm, m/s'; $(
 unitText();
 $('unit').addEventListener('click', () => { S.ft = !S.ft; store.set('tb.ft', S.ft); unitText(); if (S.d) { renderDays(); renderSurf(); } });
 document.querySelector('.tabs').addEventListener('keydown', e => {
-  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const n = TABS[(TABS.indexOf(S.tab) + (e.key === 'ArrowRight' ? 1 : 2)) % 3]; setTab(n, true); $('t-' + n).focus(); }
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const n = TABS[(TABS.indexOf(S.tab) + (e.key === 'ArrowRight' ? 1 : 3)) % 4]; setTab(n, true); $('t-' + n).focus(); }
 });
 addEventListener('hashchange', () => { const h = location.hash.slice(1); if (TABS.includes(h)) setTab(h); });
 $('refresh').addEventListener('click', () => { if (S.loc) load(S.loc, true); });
@@ -2036,8 +2172,9 @@ const first = store.get('tb.last', null) || saved[0];
 if (first) load(first);
 else {
   document.body.classList.add('noloc'); renderChips();
-  $('pname').textContent = 'Find your beach'; $('psub').textContent = 'Search for a coastal place, or use My location.';
+  $('pname').textContent = 'Find your beach'; $('psub').textContent = 'Search for a coastal place, or use My location. You can also pick a spot on the Map tab.';
 }
+(window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => getPlaces());
 }
 </script>
 </body>
